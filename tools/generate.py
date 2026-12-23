@@ -3,10 +3,10 @@
 
     python3 tools/generate.py --limit 2       try it on the next 2 categories
     python3 tools/generate.py --push          do them all, uploading to GitHub as it goes
-    python3 tools/generate.py --target 300    aim for fewer answers each, which is much quicker
+    python3 tools/generate.py --target 300    aim for more answers in each category
     python3 tools/generate.py --only us-state --redo
 
-It aims for 1,000 answers in each category and stops early where that many do not exist.
+It aims for 100 answers in each category and stops early where that many do not exist.
 Stop it at any time with Ctrl+C and run it again: every model reply is kept in work/,
 so it carries on from the exact step where it stopped.
 """
@@ -74,7 +74,7 @@ def usable(name):
 def chunks(rows, n):
     return [rows[i:i + n] for i in range(0, len(rows), n)]
 
-def build(cat, model, target=1000):
+def build(cat, model, target=100):
     job, found = Job(cat, model), {}          # norm -> [name, tier hint]
     def add(names, hint):
         before = len(found)
@@ -88,7 +88,7 @@ def build(cat, model, target=1000):
             if add(r.get("answers"), tier) < 4 and i:
                 break
     # Then go through the alphabet: asking by first letter is what gets a model past its favourite answers.
-    goal, letters, fresh, asked = int(target * 1.2), LETTERS, 0, 0     # a little over, since the check below removes some
+    goal, letters, fresh, asked = int(target * 1.35), LETTERS, 0, 0     # a little over, since the check below removes some
     for sweep in range(4):
         again = ""
         for letter in letters:
@@ -188,7 +188,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--only", help="comma-separated category ids")
-    ap.add_argument("--target", type=int, default=1000, help="answers to aim for in each category")
+    ap.add_argument("--target", type=int, default=100, help="answers to aim for in each category")
     ap.add_argument("--push", action="store_true", help="commit and push data/ after every 5 categories")
     ap.add_argument("--redo", action="store_true", help="throw away earlier replies for the chosen categories")
     args = ap.parse_args()

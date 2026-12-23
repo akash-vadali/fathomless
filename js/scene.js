@@ -1,17 +1,25 @@
-// The sea. World units are metres; S pixels to a metre. Everything on the canvas is pixel art at P screen pixels per dot.
+// The sea. World units are metres; S screen pixels to a metre.
+// Scenery is drawn on a small canvas (one dot = P screen pixels) and enlarged; light and text are drawn sharp on top.
 import { TIERS } from './tiers.js';
-import { sprite, plant } from './sprites.js';
+import { sprite } from './sprites.js';
 
-const P = 3, S = 2;
-const RAMP = [[0, '#2b9a94'], [120, '#1f7c86'], [300, '#1b5a74'], [450, '#1b3d60'], [620, '#1a2748'], [1000, '#151836'], [2500, '#100f28'], [5000, '#0c0a20'], [10935, '#060512'],
-  [10936, '#24121a'], [12500, '#2c141a'], [22000, '#331216'], [35000, '#451512'], [70000, '#54210c'], [120000, '#3a0f30'], [200000, '#170b2c']];
-const MARKS = [[45, 'as deep as holiday divers go'], [200, 'sunlight runs out'], [390, 'nobody free-dives past here'], [443, 'empire state building, upside down'], [700, 'pressure: 71x the surface'], [828, 'burj khalifa, upside down'],
+const P = 2, S = 2;
+const RAMP = [[0, '#2a7fa6'], [40, '#1f6a94'], [130, '#1a5a85'], [260, '#174f78'], [400, '#123c5f'], [470, '#0b2440'], [640, '#081a31'], [1000, '#050f20'], [1300, '#030814'], [1500, '#071528'], [2300, '#050f1f'], [2750, '#02050d'], [3000, '#08162a'], [4600, '#050e1d'], [5700, '#02040c'], [6050, '#0a1026'], [9500, '#070a1a'], [10900, '#020309'],
+  [11050, '#190d14'], [20000, '#1c0f15'], [33000, '#120709'], [34500, '#260d0b'], [80000, '#33120a'], [150000, '#280a1c'], [250000, '#12061c']];
+const ZONES = [['reef', 455, 1290], ['spire', 1400, 2760], ['boulder', 2900, 5650], ['basalt', 5900, 10820], ['strata', 11000, 33000], ['magma', 34300, 1e12]];
+const MARKS = [[45, 'as deep as holiday divers go'], [200, 'sunlight runs out'], [385, 'nobody free-dives past here'], [443, 'empire state building, upside down'], [700, 'pressure: 71x the surface'], [828, 'burj khalifa, upside down'],
   [1000, 'THE MIDNIGHT ZONE'], [1642, 'the bottom of lake baikal'], [2250, 'giant hot vents smoke here'], [2992, 'deepest whale dive on record'], [3682, 'average depth of the ocean'], [4000, 'THE ABYSS'], [4806, 'mont blanc, upside down'], [6000, 'THE HADAL ZONE'],
   [7200, 'fewer people have been here than space'], [8336, 'deepest fish ever filmed'], [8849, 'everest, upside down'], [10935, 'THE SEA FLOOR. KEEP GOING'], [11500, 'you are now in rock'], [12262, 'deepest hole ever drilled'],
   [16000, 'no map covers this part'], [20000, 'the fish have stopped asking'], [27000, 'it is getting warm'], [35000, 'THE MANTLE'], [50000, 'how are you still going'], [75000, 'please return the ocean when finished'], [100000, 'THE EDGE OF SPACE, THE WRONG WAY']];
-const cvs = document.getElementById('sea'), g = cvs.getContext('2d'), low = document.createElement('canvas'), lg = low.getContext('2d');
+
+const cvs = document.getElementById('sea'), g = cvs.getContext('2d');
+const layer = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')]; };
+const [low, lg] = layer(), [lit2, tg] = layer(), [mask, mg] = layer();
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let W = 0, H = 0, askY = 200, depth = 0, anchor = null, vel = 0, fall = null, tag = null, lines = null, lit = [], landed = null, shake = 0, onFrame = () => {};
+const art = {};
+for (const n of ['rays', 'kelp0', 'kelp1', 'kelp2', ...ZONES.flatMap(z => [z[0], z[0] + '-glow'])]) { const i = new Image(); i.onload = () => { art[n] = i; }; i.src = `art/${n}.webp`; }
+
+let W = 0, H = 0, askY = 200, depth = 0, anchor = null, vel = 0, dip = 0, fall = null, tag = null, lines = null, lineT = 0, lit = [], landed = null, shake = 0, pan = null, onFrame = () => {};
 let bits = [], bubbles = [], ink = [], rings = [];
 const pal = { x: 0, y: 0, vx: 0, vy: 0, face: 1 };
 
@@ -23,77 +31,119 @@ function water(d) {
   return a.map((v, n) => v + (b[n] - v) * k);
 }
 const mix = (c, t, k) => c.map((v, i) => v + (t[i] - v) * k), css = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
-const rgba = (h, a) => `rgba(${hex(h)},${a})`, rand = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, R = Math.random;
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mode = () => document.body.dataset.screen;
-const target = () => mode() === 'home' ? H * .6 : mode() === 'ask' ? askY : H * landAt();
+const rgba = (h, a) => `rgba(${hex(h)},${a})`, pale = (h, k = .45) => css(mix(hex(h), [255, 255, 255], k));
+const rand = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, R = Math.random;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); }, mode = () => document.body.dataset.screen;
 const landAt = () => H < 560 ? .4 : .47;
+const target = () => mode() === 'home' ? H * .6 : mode() === 'ask' ? askY : H * landAt();
 export const landY = () => H * landAt();
 
 export function resize(w, h, card) {
   askY = card;
   const r = Math.min(devicePixelRatio || 1, 2), cw = Math.round(w * r), ch = Math.round(h * r);
-  if (cvs.width !== cw || cvs.height !== ch) { cvs.width = cw; cvs.height = ch; low.width = Math.ceil(w / P) + 1; low.height = Math.ceil(h / P) + 2; }
+  if (cvs.width !== cw || cvs.height !== ch) { cvs.width = cw; cvs.height = ch; for (const c of [low, lit2, mask]) { c.width = Math.ceil(w / P) + 1; c.height = Math.ceil(h / P) + 2; } }
   W = w; H = h; g.setTransform(r, 0, 0, r, 0, 0); g.imageSmoothingEnabled = false;
   if (anchor === null) { anchor = target(); pal.x = w * .15; pal.y = h * .75; }
 }
-export function setDepth(d) { depth = d; fall = tag = lines = landed = null; anchor = target(); bits = []; ink = []; bubbles = []; rings = []; }
+export function setDepth(d, keepCamera) { depth = d; fall = tag = lines = landed = pan = null; if (!keepCamera) anchor = target(); bits = []; ink = []; bubbles = []; rings = []; }
 export const watch = fn => { onFrame = fn; };
 export function clearLines() { lines = tag = landed = null; }
+// Opening shot: the camera sinks from the sky down to the first question.
+export function descend(ms) { pan = still ? null : { from: anchor, t0: performance.now(), ms }; }
+// Bubbles from the answer box, one little puff for each key.
+export function puff(x, y) { if (!still) for (let i = 0; i < 4; i++) bubbles.push({ x: x - W / 2 + (R() - .5) * 26, d: depth + (y - anchor) / S, r: 1 + Math.floor(R() * 3), v: 34 + R() * 60, w: R() * 7, life: 1.6 + R() * 1.8 }); }
 
 // How long each fall takes, and the held breath on the line before the answer breaks.
 const DUR = { 100: 4000, 150: 4100, 300: 4300, 600: 5000, 850: 6000, 1000: 7000 }, HUSH = 320;
-export const seconds = metres => (still ? 400 : DUR[metres]) / 1000; // the rush of water fades out before the hush
+export const seconds = metres => (still ? 400 : DUR[metres]) / 1000;
 export function sink(metres, label, color, cardHeight, onLine) {
-  lines = depth; lit = []; landed = null;
-  tag = { label: `“${label}”`, color, off: cardHeight, x: 0, a: 0, t0: performance.now() };
-  splash(W / 2, anchor + cardHeight + 10, color, 26, 240); shake = still ? 0 : 5;
-  for (let i = 0; i < 16; i++) bubbles.push(bub((R() - .5) * 120, R() * 60));
+  lines = depth; lineT = performance.now(); lit = []; landed = null; pan = null;
+  tag = { label: `“${label.toUpperCase()}”`, color, off: cardHeight, x: 0, a: 0, t0: performance.now() };
+  const y = anchor + cardHeight + 10;
+  if (!still) { shake = 3.5; for (let i = 0; i < 34; i++) bits.push({ x: W / 2 + (R() - .5) * 110, y, vx: (R() - .5) * 170, vy: -30 - R() * 150, s: P, c: R() < .5 ? '#bfefff' : pale(color, .3), life: .5 + R() * 1.1, max: 1.6, grav: -14 }); }
+  for (let i = 0; i < 9; i++) ink.push(blot((R() - .5) * 34, depth + (cardHeight - 4) / S, 7 + R() * 9, color));
+  for (let i = 0; i < 22; i++) bubbles.push(bub((R() - .5) * Math.min(W * .8, 520), -R() * 150 - 90));
   const last = TIERS.findIndex(t => t.metres === metres);
   return new Promise(done => { fall = { from: depth, to: depth + metres, t0: performance.now(), ms: seconds(metres) * 1000, last, onLine, done, off: tag.off }; });
 }
-const bub = (x, up) => ({ x, d: depth - up / S, r: 1 + Math.floor(R() * 3), v: 30 + R() * 60, w: R() * 7, life: 1.6 + R() * 1.6 });
-function splash(x, y, color, n, v) { if (!still) for (let i = 0; i < n; i++) { const a = R() * 6.3, q = v * (.25 + R()); bits.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q * .8, s: P * (1 + Math.floor(R() * 2.4)), c: R() < .22 ? '#ffffff' : color, life: .5 + R() * .8, max: 1.3, grav: 160 }); } }
+const bub = (x, up) => ({ x, d: depth - up / S, r: 1 + Math.floor(R() * 3), v: 26 + R() * 50, w: R() * 7, life: 2 + R() * 2 });
+const blot = (x, d, r, c) => ({ x, d, r, c, life: 2.2, vx: (R() - .5) * 12, dots: Array.from({ length: 11 }, () => { const a = R() * 6.3, q = Math.sqrt(R()); return [Math.cos(a) * q, Math.sin(a) * q, .35 + R() * .6]; }) });
 
-// Landing: the tag shatters, a ring goes out, the water shakes.
 export function land(t, i) {
   const x = W / 2, y = landY(), w = tag?.w || 160;
   landed = { t, i, t0: performance.now() };
   if (!still) {
-    shake = 6 + i * 3.4;
-    for (let k = 0; k < 40 + i * 14; k++) { const px = (R() - .5) * w; bits.push({ x: x + px, y: y + 22 + (R() - .5) * 30, vx: px * 1.9 + (R() - .5) * 150, vy: -R() * (170 + i * 34) + 30, s: P * (1 + Math.floor(R() * 3)), c: R() < .2 ? '#ffffff' : R() < .4 ? '#2a1f47' : t.color, life: 1 + R() * 1.7, max: 2.7, grav: 150 }); }
-    for (let k = 0; k <= (i > 3 ? 2 : i > 1 ? 1 : 0); k++) rings.push({ r: 10, v: 430 - k * 90, c: t.color, life: 1.25, wait: k * .2 });
-    for (let k = 0; k < 14 + i * 6; k++) bubbles.push(bub((R() - .5) * w * 1.3, R() * 30));
-    if (t.id === 'gem') for (let k = 0; k < 130; k++) bits.push({ x: R() * W, y: -20 - R() * H * .9, vx: (R() - .5) * 30, vy: 130 + R() * 160, s: P * (1 + Math.floor(R() * 2)), c: ['#ffe14a', '#ffb04d', '#6df2c4', '#ffffff', '#b98cff'][k % 5], life: 3 + R() * 2.5, max: 9, grav: 0, flip: R() * 7 });
+    shake = 5 + i * 2.6;
+    for (let k = 0; k < 70 + i * 22; k++) { const px = (R() - .5) * w; bits.push({ x: x + px, y: y + 22 + (R() - .5) * 30, vx: px * 1.7 + (R() - .5) * 130, vy: -R() * (150 + i * 30) + 30, s: P * (1 + Math.floor(R() * 2.2)), c: R() < .18 ? '#ffffff' : R() < .4 ? css(mix(hex(t.color), [10, 14, 30], .55)) : t.color, life: 1 + R() * 2, max: 3, grav: 110 }); }
+    for (let k = 0; k < 7; k++) ink.push(blot((R() - .5) * w * .5, depth + (8 + R() * 26) / S, 9 + R() * 12, t.color));
+    for (let k = 0; k <= (i > 3 ? 1 : 0); k++) rings.push({ r: 20, v: 420 - k * 110, c: t.color, life: 1.1, wait: k * .22 });
+    for (let k = 0; k < 10 + i * 4; k++) bubbles.push(bub((R() - .5) * w * 1.3, R() * 30));
+    if (t.id === 'gem') for (let k = 0; k < 130; k++) bits.push({ x: R() * W, y: -20 - R() * H * .9, vx: (R() - .5) * 30, vy: 90 + R() * 130, s: P * (1 + Math.floor(R() * 2)), c: ['#ffe14a', '#ffb04d', '#5fe3ee', '#ffffff', '#b98cff'][k % 5], life: 4 + R() * 3, max: 9, grav: 0, flip: R() * 7 });
   }
-  ink.forEach(p => { p.life *= .35; }); pal.vy -= 420;
-  tag = null;
+  pal.vy -= 420; tag = null;
 }
 
-function draw(img, x, y, k = P, flip = false, alpha = 1, rot = 0) {
-  g.save(); g.globalAlpha *= alpha; g.translate(Math.round(x), Math.round(y)); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1);
-  g.drawImage(img, Math.round(-img.width * k / 2), Math.round(-img.height * k / 2), img.width * k, img.height * k); g.restore();
+const glow = (c, x, y, r, color, a) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(color, a)); q.addColorStop(.35, rgba(color, a * .42)); q.addColorStop(1, rgba(color, 0)); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); };
+// A bar of light that fades out in every direction, made once per colour.
+const bars = new Map();
+function bar(color) {
+  if (!bars.has(color)) { const [c, x] = layer(); c.width = 256; c.height = 64; const v = x.createLinearGradient(0, 0, 0, 64); for (const [p, a] of [[0, 0], [.3, .1], [.44, .42], [.5, 1], [.56, .42], [.7, .1], [1, 0]]) v.addColorStop(p, rgba(color, a)); x.fillStyle = v; x.fillRect(0, 0, 256, 64); x.globalCompositeOperation = 'destination-in'; const h = x.createLinearGradient(0, 0, 256, 0); for (const [p, a] of [[0, 0], [.22, .8], [.5, 1], [.78, .8], [1, 0]]) h.addColorStop(p, `rgba(0,0,0,${a})`); x.fillStyle = h; x.fillRect(0, 0, 256, 64); bars.set(color, c); }
+  return bars.get(color);
 }
-function glow(x, y, r, color, a) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(color, a)); q.addColorStop(1, rgba(color, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+function draw(img, x, y, k = P, flip = false, alpha = 1, rot = 0, c = g) {
+  c.save(); c.globalAlpha *= alpha; c.translate(Math.round(x), Math.round(y)); if (rot) c.rotate(rot); if (flip) c.scale(-1, 1);
+  c.drawImage(img, Math.round(-img.width * k / 2), Math.round(-img.height * k / 2), img.width * k, img.height * k); c.restore();
+}
 function notched(x, y, w, h, c = 4) { g.beginPath(); for (const [a, b] of [[2 * c, 0], [w - 2 * c, 0], [w - 2 * c, c], [w - c, c], [w - c, 2 * c], [w, 2 * c], [w, h - 2 * c], [w - c, h - 2 * c], [w - c, h - c], [w - 2 * c, h - c], [w - 2 * c, h], [2 * c, h], [2 * c, h - c], [c, h - c], [c, h - 2 * c], [0, h - 2 * c], [0, 2 * c], [c, 2 * c], [c, c], [2 * c, c]]) g.lineTo(x + a, y + b); g.closePath(); }
-const text = (s, x, y, size, color, align = 'left', blur = 0) => { g.font = `${size}px Px,monospace`; g.textAlign = align; g.fillStyle = color; g.shadowColor = color; g.shadowBlur = blur; g.fillText(s, x, y); g.shadowBlur = 0; };
+// Text is drawn pale with its colour as a halo, so it reads as something glowing rather than something painted.
+const text = (s, x, y, size, color, align = 'left', halo = 0, haloColor = color, space = 1) => { g.font = `${size}px VT,monospace`; g.letterSpacing = space + 'px'; g.textAlign = align; g.fillStyle = color; if (halo) { g.shadowColor = haloColor; g.shadowBlur = halo * 2; } g.fillText(s, x, y); g.shadowBlur = 0; g.letterSpacing = '0px'; };
 
-// Water: every row of dots takes its colour from its depth, with ordered dithering between steps.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 let img = null, buf = null;
-function sea(topPx, t) {
-  const w = low.width, h = low.height, r0 = Math.floor(topPx / P), off = -(topPx - r0 * P);
+function sea(topPx) { // a smooth fall-off of colour, with just enough dither to stop it banding
+  const w = low.width, h = low.height, r0 = Math.floor(topPx / P);
   if (!img || img.width !== w || img.height !== h) { img = lg.createImageData(w, h); buf = new Uint32Array(img.data.buffer); }
   for (let y = 0; y < h; y++) {
-    const row = r0 + y, d = row * P / S;
-    if (row < -5) { buf.fill(0, y * w, y * w + w); continue; }
-    const q = Math.max(0, d), a = water(Math.floor(q / 26) * 26), b = water(Math.floor(q / 26) * 26 + 26), f = (q / 26 % 1) * 16;
-    const A = 0xff000000 | a[2] << 16 | a[1] << 8 | a[0], B = 0xff000000 | b[2] << 16 | b[1] << 8 | b[0], by = ((row % 4) + 4) % 4 * 4;
-    for (let x = 0; x < w; x++) buf[y * w + x] = f > BAYER[by + (x & 3)] ? B : A;
-    if (row < 6) for (let x = 0; x < w; x++) { const s = Math.round(Math.sin(x / 26 + t * .9) * 2 + Math.sin(x / 11 - t * 1.3)); if (row < s) buf[y * w + x] = 0; else if (row < s + 1) buf[y * w + x] = 0xffb8e8ff; else if (row < s + 3) buf[y * w + x] = 0xffb4c862; }
+    const row = r0 + y;
+    if (row < 0) { buf.fill(0, y * w, y * w + w); continue; }
+    const c = water(row * P / S), by = (row & 3) * 4, four = [0, 1, 2, 3].map(x => { const n = BAYER[by + x] / 16; return 0xff000000 | Math.floor(c[2] + n) << 16 | Math.floor(c[1] + n) << 8 | Math.floor(c[0] + n); });
+    for (let x = 0; x < w; x++) buf[y * w + x] = four[x & 3];
   }
-  lg.putImageData(img, 0, 0); g.drawImage(low, 0, off, w * P, h * P);
+  lg.putImageData(img, 0, 0);
 }
-const zone = d => d < 380 ? ['fish', 'tiny', 'tiny', 'tiny', 'fish', 'jelly'] : d < 1100 ? ['whale', 'fish', 'jelly', 'shark', 'tiny'] : d < 10800 ? ['angler', 'jelly', 'angler', 'tiny', 'whale'] : ['ammonite', 'crystal', 'bone', 'crystal'];
+// One stretch of cliff on each side. Slices fade and draw back where a zone begins and ends.
+function walls(c, topPx, reach, suffix = '', alpha = 1, scale = 1, shift = 0) {
+  const w = low.width, h = low.height, r0 = Math.floor(topPx / P), step = 32;
+  for (const [name, a, b] of ZONES) {
+    const im = art[name + suffix]; if (!im || r0 * P / S > b || (r0 + h) * P / S < a) continue;
+    const T = im.height;
+    for (let v = Math.floor(r0 / step) * step; v < r0 + h; v += step) {
+      const d = v * P / S, k = Math.min(smooth((d - a) / 150), smooth((b - d) / 150)); if (k <= 0) continue;
+      const out = (1 - k) * 70; c.globalAlpha = alpha * (.25 + .75 * k);
+      for (const side of [0, 1]) {
+        const sy = (((v + (side ? T * .43 | 0 : 0) + shift) % T) + T) % T, len = Math.min(step, T - sy), x = Math.round(reach - 122 * scale - out);
+        c.save(); if (side) { c.translate(w, 0); c.scale(-1, 1); }
+        c.drawImage(im, 0, sy, im.width, len, x, v - r0, im.width * scale, len);
+        if (len < step) c.drawImage(im, 0, 0, im.width, step - len, x, v - r0 + len, im.width * scale, step - len);
+        c.restore();
+      }
+    }
+  }
+  c.globalAlpha = 1;
+}
+function kelp(topPx, t) {
+  const r0 = Math.floor(topPx / P), w = low.width, foot = 505 * S / P - r0;
+  if (foot < 0 || foot - 330 > low.height) return;
+  const n = w > 420 ? 4 : 2;
+  for (const back of [1, 0]) for (const side of [0, 1]) for (let i = 0; i < n; i++) {
+    const im = art['kelp' + (i + side + back) % 3]; if (!im) continue;
+    const id = i * 4 + side * 2 + back, k = back ? .82 : 1, tall = im.height * k * (.72 + rand(id) * .4), base = (back ? 34 : 6) + i * (w > 420 ? 34 : 22), x0 = side ? w - base : base, y0 = foot + 26 - rand(id + 5) * 34;
+    lg.globalAlpha = back ? .3 : .95;
+    for (let v = 0; v < 26; v++) { const f = v / 26, up = 1 - f, sway = Math.sin(t * .75 + up * 2.2 + id) * up * up * 11; lg.drawImage(im, 0, Math.floor(f * im.height), im.width, Math.ceil(im.height / 26), Math.round(x0 - im.width * k / 2 + sway), Math.round(y0 - tall + f * tall), im.width * k, Math.ceil(tall / 26)); }
+  }
+  lg.globalAlpha = 1;
+}
+const zone = d => d < 420 ? ['fish', 'tiny', 'tiny', 'fish', 'jelly'] : d < 1400 ? ['whale', 'fish', 'jelly', 'shark', 'tiny'] : d < 10800 ? ['angler', 'jelly', 'angler', 'tiny'] : null;
 
 let prev = 0;
 function frame(now) {
@@ -111,104 +161,127 @@ function frame(now) {
     anchor += (landY() - anchor) * Math.min(1, dt * Math.min(3.4, (now - fall.t0) / 260));
     while (lit.length < fall.last + (now - fall.t0 >= fall.ms + HUSH) && depth >= lines + TIERS[lit.length].metres) { // the last line is lit by the landing
       const i = lit.length; lit.push(now); fall.onLine?.(i);
-      if (!still) { shake = Math.max(shake, 2.5 + i * .7); const y = anchor + tag.off; for (let n = 0; n < 26; n++) bits.push({ x: W / 2 + (R() - .5) * Math.min(W, 560), y: y + (R() - .5) * 6, vx: (R() - .5) * 60, vy: -40 - R() * 150, s: P, c: TIERS[i].color, life: .3 + R() * .5, max: .8, grav: 0 }); }
+      if (!still) { shake = Math.max(shake, 1.6 + i * .5); const y = anchor + tag.off + dip; for (let n = 0; n < 22; n++) bits.push({ x: W / 2 + (R() - .5) * 90, y: y + (R() - .5) * 4, vx: (R() - .5) * 190, vy: -20 - R() * 90, s: P, c: pale(TIERS[i].color, .3), life: .4 + R() * .8, max: 1.2, grav: 40 }); }
     }
-    if (k0 === 1) { depth = fall.to; if (still || now - fall.t0 > fall.ms + HUSH) { anchor = landY(); const f = fall; fall = null; f.done(); } else if (!still) shake = Math.max(shake, .5 + (now - fall.t0 - fall.ms) / HUSH * 2.2); }
-  } else anchor += (target() - anchor) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
+    if (k0 === 1) { depth = fall.to; if (still || now - fall.t0 > fall.ms + HUSH) { anchor = landY(); const f = fall; fall = null; f.done(); } else if (!still) shake = Math.max(shake, .4 + (now - fall.t0 - fall.ms) / HUSH * 1.8); }
+  } else if (pan && m === 'ask') {
+    const k = clamp((now - pan.t0) / pan.ms); anchor = pan.from + (askY - pan.from) * smooth(k); if (k === 1) pan = null;
+  } else anchor += (target() - anchor) * (still ? 1 : 1 - Math.exp(-dt * 3));
   vel += ((dt ? (depth - d0) / dt : 0) - vel) * .3;
+  dip += (clamp(vel / 520) * H * .1 - dip) * Math.min(1, dt * 4);    // the camera lags a little behind a fast fall
   shake *= Math.exp(-dt * 5);
-  const sx = shake > .3 ? (R() - .5) * shake * 2 : 0, sy = shake > .3 ? (R() - .5) * shake * 2 : 0;
-  const y = d => anchor + (d - depth) * S, top = depth - anchor / S, bot = top + H / S, cx = W / 2, fy = anchor + (tag?.off || 0);
-  onFrame(depth, y(lines ?? depth), fall !== null);
+  const sx = shake > .3 ? (R() - .5) * shake * 2 : 0, sy = shake > .3 ? (R() - .5) * shake * 2 : 0, eye = anchor + dip;
+  const y = d => eye + (d - depth) * S, top = depth - eye / S, bot = top + H / S, cx = W / 2, fy = eye + (tag?.off || 0), topPx = top * S, sub = topPx - Math.floor(topPx / P) * P;
+  onFrame(depth, y(lines ?? depth), fall !== null || pan !== null || Math.abs(anchor - target()) > .5);
+  const speed = clamp(Math.abs(vel) / 420), dark = smooth((depth - 260) / 700), hot = depth > 10900, reach = clamp(W * .165, 58, 250) / P;
 
   g.clearRect(0, 0, W, H); g.save(); g.translate(sx, sy); g.textBaseline = 'middle';
-  if (top < 4) { // sky
-    const h = y(0), q = g.createLinearGradient(0, h - 620, 0, h); q.addColorStop(0, '#7b4a94'); q.addColorStop(.45, '#e8766a'); q.addColorStop(.8, '#ffb36b'); q.addColorStop(1, '#ffdf9e'); g.fillStyle = q; g.fillRect(-20, -20, W + 40, h + 40);
-    const sunx = W * .7, suny = h - 6, u = clamp(W / 90, 6, 11); glow(sunx, suny, u * 34, '#fff0b0', .75); // a big sun going down
-    for (let r = -14; r <= 2; r++) { const hw = Math.round(Math.sqrt(210 - r * r)); g.fillStyle = r < -9 ? '#fff6cf' : r < -4 ? '#ffe9a0' : '#ffd67a'; g.fillRect(sunx - hw * u, suny + r * u, hw * 2 * u, r > -8 && r % 3 === 0 ? u * .55 : u + .5); }
-    for (let i = 0; i < 6; i++) { const c = sprite(i % 2 ? 'cloud1' : 'cloud2', i % 3 ? '#ffc79a' : '#f79a86'), k = 5 + (i % 3) * 2, span = W + 400, x = ((rand(i + 2) * span + t * (3 + i)) % span) - 200; draw(c, x, h - 170 - rand(i + 40) * Math.max(120, H * .42), k, false, .8); }
-    draw(sprite('ship'), m === 'home' ? W * .3 : cx - Math.min(W * .3, 330), h - 15 + Math.sin(t * 1.1) * 2, W < 600 ? 3 : 4, false, 1, Math.sin(t * .8) * .012);
+  if (top < 8) { // sky
+    const h = y(0), q = g.createLinearGradient(0, h - 640, 0, h); q.addColorStop(0, '#6d4792'); q.addColorStop(.42, '#dd6f6d'); q.addColorStop(.78, '#ffae6b'); q.addColorStop(1, '#ffe3a8'); g.fillStyle = q; g.fillRect(-20, -20, W + 40, h + 40);
+    const sunx = W * .7, suny = h - 6, u = clamp(W / 90, 6, 11); glow(g, sunx, suny, u * 46, '#fff0b0', .9);
+    for (let r = -14; r <= 2; r++) { const hw = Math.round(Math.sqrt(210 - r * r)); g.fillStyle = r < -9 ? '#fff8d8' : r < -4 ? '#ffedab' : '#ffdb85'; g.fillRect(sunx - hw * u, suny + r * u, hw * 2 * u, r > -8 && r % 3 === 0 ? u * .55 : u + .5); }
+    for (let i = 0; i < 7; i++) { const far = i % 3 === 0, k = far ? 2.5 : 4 + (i % 3) * 1.5, span = W + 420, x = ((rand(i + 2) * span + t * (far ? 2 : 4 + i)) % span) - 210, cy = h - 150 - rand(i + 40) * Math.max(140, H * .44), n = i % 2 ? 'cloud1' : 'cloud2'; draw(sprite(n, '#c9607a', 1), x, cy + k * 2.4, k, false, far ? .3 : .55); draw(sprite(n, far ? '#f3a08d' : '#ffd0a6', 1), x, cy, k, false, far ? .55 : .95); }
   }
-  sea(top * S, t);
-  if (top < 420) { // light shafts
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 6; i++) { const x = W * (.08 + i * .17) + Math.sin(t * .25 + i * 2) * 26, w = 34 + rand(i) * 60, a = (.028 + .014 * Math.sin(t * .6 + i * 1.7)); const q = g.createLinearGradient(0, y(5), 0, y(400)); q.addColorStop(0, `rgba(255,225,170,${a})`); q.addColorStop(1, 'rgba(255,225,170,0)'); g.fillStyle = q; for (let e = 0; e < 4; e++) { const n = e * w * .12; g.beginPath(); g.moveTo(x + n, y(5)); g.lineTo(x + w - n, y(5)); g.lineTo(x + w * 2.3 - 150 + i * 40 - n * 3, y(400)); g.lineTo(x - 190 + i * 40 + n * 3, y(400)); g.fill(); } }
-    g.restore();
+  // --- scenery, on the small canvas
+  sea(topPx);
+  const horizon = Math.round(-topPx / P);
+  if (top < 0) { lg.fillStyle = '#0000'; }
+  if (art.rays && top < 420) { lg.save(); lg.globalCompositeOperation = 'lighter'; const w = Math.max(low.width * 1.25, 420), h = 420; for (const [a, v, o] of [[.42, .5, 0], [.3, -.37, 90]]) { lg.globalAlpha = a * (.86 + .14 * Math.sin(t * .8 + o)); lg.drawImage(art.rays, Math.round((low.width - w) / 2 + Math.sin(t * .12 * v + o) * 46), horizon + 1, w, h); } lg.restore(); }
+  lg.save(); // far cliffs, hazed and slower than the near ones
+  walls(lg, topPx * .55 + (depth > 400 ? depth * S * .45 : 0), reach * 1.55, '', .2, .9, 211); lg.restore();
+  for (let c = Math.max(0, Math.floor((top - 60) / 74)); c * 74 < bot + 60; c++) for (let k = 0; k < 2; k++) {
+    const n = c * 7 + k, d = c * 74 + 44 + rand(n) * 50, kinds = zone(d); if (!kinds || rand(n + .6) < .42) continue;
+    const kind = kinds[Math.floor(rand(n + .3) * kinds.length)]; if ((kind === 'whale' || kind === 'shark') && rand(n + .9) < .55) continue;
+    const base = water(d), tint = css(d < 560 ? mix(base, [4, 14, 30], .6) : mix(base, [96, 140, 190], .13)), w = low.width, span = w + 160, dir = rand(n + .2) < .5 ? 1 : -1, x = ((rand(n + .4) * span + dir * t * (3 + rand(n + .5) * 8)) % span + span) % span - 80, yy = (d - top) * S / P + Math.sin(t * 1.2 + n) * 2;
+    if (kind === 'tiny') for (let j = 0; j < 8; j++) draw(sprite('fish', tint), x + (j * 23 % 97) - 40, yy + (j * 13 % 37) - 18 + Math.sin(t * 2 + j), .8, dir > 0, 1, 0, lg);
+    else draw(sprite(kind, tint, kind !== 'fish'), x, yy, kind === 'fish' ? 1.4 : 1, kind === 'angler' || kind === 'fish' ? dir > 0 : dir < 0, 1, 0, lg);
   }
-  // Far silhouettes
-  for (let c = Math.max(0, Math.floor((top - 60) / 70)); c * 70 < bot + 60; c++) for (let k = 0; k < 2; k++) {
-    const n = c * 7 + k; if (rand(n + .6) < .3) continue;
-    const d = c * 70 + 40 + rand(n) * 50, kinds = zone(d), kind = kinds[Math.floor(rand(n + .3) * kinds.length)], rock = d > 10800, big = kind === 'whale' || kind === 'shark';
-    if (big && rand(n + .9) < .6) continue;
-    const base = water(d), tint = css(mix(base, d < 520 ? [6, 14, 28] : [110, 150, 200], d < 520 ? .72 : .17)), span = W + 300, dir = rand(n + .2) < .5 ? 1 : -1;
-    const x = rock ? rand(n + .4) * W : ((rand(n + .4) * span + dir * t * (8 + rand(n + .5) * 22)) % span + span) % span - 150, bob = rock ? 0 : Math.sin(t * 1.4 + n) * 4;
-    const im = sprite(kind, tint);
-    if (kind === 'tiny') for (let j = 0; j < 7; j++) draw(im, x + (j * 31 % 113) - 50, y(d) + (j * 17 % 41) - 20 + bob + Math.sin(t * 3 + j) * 2, P, dir < 0);
-    else draw(im, x, y(d) + bob, P, kind === 'angler' ? dir > 0 : kind === 'fish' ? dir > 0 : dir < 0);
+  kelp(topPx, t);
+  walls(lg, topPx, reach);
+  // Light from the falling answer and its companion plays over the rock as they pass.
+  const lx = (cx + (tag?.x || 0)) / P, ly = fy / P;
+  if (depth > 330 && m !== 'home') {
+    const L = Math.min(low.width, low.height);
+    tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, low.width, low.height); walls(tg, topPx, reach);
+    mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, low.width, low.height); mg.globalCompositeOperation = 'lighter';
+    const c = landed ? landed.t.color : tag ? tag.color : '#5fc8e8', a = landed ? clamp(1.15 - (now - landed.t0) / 2600, .35) : fall ? .55 + speed * .35 : .34;
+    glow(mg, lx, ly, Math.max(L * .78, reach * 2 + low.width * .3), css(mix(hex(c), [150, 215, 240], landed ? .25 : .55)), a); glow(mg, pal.x / P, pal.y / P, 74, '#ffb36a', .8);
+    tg.globalCompositeOperation = 'source-in'; tg.drawImage(mask, 0, 0); // coloured light, only where there is rock
+    lg.save(); lg.globalCompositeOperation = 'color-dodge'; lg.globalAlpha = .82; lg.drawImage(lit2, 0, 0); lg.restore();
   }
-  // Ledges on both sides, with something growing on each
-  for (let c = Math.max(0, Math.floor((top - 300) / 430)); c * 430 < bot + 300; c++) for (const side of [0, 1]) {
-    const n = c * 2 + side, d = c * 430 + 330 + rand(n + 60) * 130, base = water(d), dark = d < 700, tint = css(mix(base, dark ? [3, 9, 20] : [70, 100, 150], dark ? .72 : .2)), back = css(mix(base, dark ? [3, 9, 20] : [70, 100, 150], dark ? .4 : .1));
-    const kind = d < 640 ? 'kelp' : 'spire', reach = clamp(W * .26, 90, 330), X = v => side ? W - v : v, ly = y(d);
-    if (ly < -60 || ly - 380 > H) continue;
-    for (let k = 0; k < (W > 700 ? 4 : 2); k++) { const p = plant(kind, n * 5 + k + 1, k % 2 ? tint : back), px = X(18 + k * reach * .24); g.save(); if (kind === 'kelp') { g.translate(px, ly + 8); g.transform(1, 0, Math.sin(t * .7 + k + c) * .05, 1, 0, 0); g.translate(-px, -ly - 8); } g.drawImage(p, Math.round(px - p.width * P / 2), Math.round(ly + 8 - p.height * P), p.width * P, p.height * P); g.restore(); }
-    g.fillStyle = tint; for (let i = 0; i < reach / 9; i++) { const f = i / (reach / 9), hh = (1 - f ** 1.6) * 96 + rand(n * 40 + i) * 14; g.fillRect(side ? W - i * 9 - 9 : i * 9, Math.round(ly + f * f * 26 + rand(i + n) * 6), 9.5, hh); }
+  lg.save(); lg.globalCompositeOperation = 'lighter'; walls(lg, topPx, reach, '-glow', .78 + .22 * Math.sin(t * 1.3)); lg.restore();
+  if (y(0) > 0) lg.clearRect(0, 0, low.width, Math.max(0, horizon));
+  g.drawImage(low, 0, -sub, low.width * P, low.height * P);
+  if (top < 8) { // the surface: a smooth swell with a bright lip, drawn sharp
+    const s0 = y(0), wave = (x, o) => Math.sin(x / 92 + t * .8 + o) * 4 + Math.sin(x / 37 - t * 1.1 + o * 2) * 1.7;
+    const path = o => { g.beginPath(); g.moveTo(-20, s0 + 30); for (let x = -20; x <= W + 20; x += 8) g.lineTo(x, s0 + wave(x, o)); g.lineTo(W + 20, s0 + 30); g.closePath(); };
+    g.fillStyle = 'rgba(96,170,190,.55)'; g.save(); g.translate(0, -5); path(2.4); g.fill(); g.restore();
+    const q = g.createLinearGradient(0, s0 - 6, 0, s0 + 32); q.addColorStop(0, '#3f98b8'); q.addColorStop(1, 'rgba(42,127,166,0)'); g.fillStyle = q; path(0); g.fill();
+    g.strokeStyle = 'rgba(255,236,196,.85)'; g.lineWidth = 2; g.beginPath(); for (let x = -20; x <= W + 20; x += 8) g.lineTo(x, s0 + wave(x, 0)); g.stroke();
+    glow(g, W * .7, s0 + 4, 230, '#ffe0a0', .32);
+    const shipX = m === 'home' ? W * .3 : cx - Math.min(W * .3, 330); draw(sprite('ship', '', 1), shipX, s0 - 17 + wave(shipX, 0) * .7, W < 600 ? 1.5 : 2, false, 1, Math.sin(t * .8) * .014);
   }
-  // Drifting specks give the speed something to be measured against
-  for (let i = 0; i < 70; i++) { const par = .5 + rand(i) * .9, span = H + 40, yy = (((rand(i + 100) * span - depth * S * par + t * 5 * par) % span) + span) % span - 20; if (y(0) > yy) continue; const len = clamp(Math.abs(vel) * par * .035, P, 46); g.fillStyle = `rgba(190,225,255,${.12 + rand(i + 7) * .28})`; g.fillRect(rand(i + 50) * W, yy - len / 2, par > 1.1 ? P : 2, len); }
-  // The lamp: past 450 m only the middle of the screen is lit
-  const night = clamp((depth - 420) / 500), hot = depth > 10900;
-  if (night) { const r = Math.max(W, H) * .72, q = g.createRadialGradient(cx, fy, Math.min(W, H) * .16, cx, fy, r); q.addColorStop(0, 'rgba(0,0,6,0)'); q.addColorStop(1, `rgba(0,0,6,${(hot ? .6 : .82) * night})`); g.fillStyle = q; g.fillRect(-20, -20, W + 40, H + 40); }
-  if (m !== 'home') glow(cx, fy - 20, 170, hot ? '#ff8a4a' : '#4fd6b8', .13 + .14 * clamp(Math.abs(vel) / 300) + .05 * night);
-  // Ruler
-  for (let d = Math.max(0, Math.ceil(top / 20) * 20); d < bot; d += 20) { const big = d % 100 === 0; g.fillStyle = 'rgba(160,200,240,.45)'; g.fillRect(W - (big ? 16 : 8), y(d) - 1, 16, 2); if (big && d && !(landed && Math.abs(y(d) - landY()) < 12)) text(d.toLocaleString('en') + 'm', W - 21, y(d), 17, 'rgba(170,205,240,.72)', 'right'); }
-  g.fillStyle = 'rgba(160,200,240,.45)'; g.fillRect(W - 2, Math.max(0, y(0)), 2, H);
+  // --- light and air
+  if (m !== 'home') { // the wash of light the answer leaves above it
+    if (tag) { const long = 1.5 + speed * 3.4, x = cx + tag.x; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, fy + 10); g.save(); g.scale(1, long); g.beginPath(); g.rect(-90, -90, 180, 90); g.clip(); glow(g, 0, 0, 58, '#3fc6e0', .2 + speed * .2); g.restore(); glow(g, 0, -12, 120, '#3fb4d8', .2 + speed * .1 + dark * .06); g.restore(); }
+  }
+  for (let i = 0; i < 80; i++) { const par = .45 + rand(i) * .95, span = H + 40, yy = (((rand(i + 100) * span - depth * S * par + t * 4 * par + (eye - askY) * .3) % span) + span) % span - 20; if (y(0) > yy) continue; const len = clamp(Math.abs(vel) * par * .03, P, 30); g.fillStyle = `rgba(190,228,255,${(.08 + rand(i + 7) * .3) * (.7 + .3 * Math.sin(t * 1.5 + i))})`; g.fillRect(rand(i + 50) * W + Math.sin(t * .4 + i) * 9, yy - len / 2, P, len); }
+  if (dark) { const r = Math.hypot(W, H) * .62, q = g.createRadialGradient(cx, fy, Math.min(W, H) * .2, cx, fy, r); q.addColorStop(0, 'rgba(1,3,10,0)'); q.addColorStop(.55, `rgba(1,3,10,${.3 * dark})`); q.addColorStop(1, `rgba(1,3,10,${(hot ? .55 : .74) * dark})`); g.fillStyle = q; g.fillRect(-20, -20, W + 40, H + 40); }
+  { const q = g.createLinearGradient(0, 0, 0, 150); q.addColorStop(0, `rgba(3,8,20,${.5 * dark})`); q.addColorStop(1, 'rgba(3,8,20,0)'); g.fillStyle = q; g.fillRect(-20, -20, W + 40, 170); }
+  // --- chart: ruler, notes, tier lines
   const resting = m === 'result', narrow = W < 760;
-  MARKS.forEach(([d, s], i) => { const ty = y(d); if (ty < 128 || ty > H - 20 || (lines !== null && TIERS.some(r => Math.abs(y(lines + r.metres) - 10 - ty) < 24)) || (narrow && Math.abs(ty - fy) < 58) || (resting && ty > fy - 150 && ty < fy + 210) || (m === 'ask' && ty > askY - 14 && ty < askY + 220) || m === 'home') return; const l = i % 2 === 0, zoneName = s === s.toUpperCase(); text(l ? '── ' + s : s + ' ──', l ? 12 : W - 76, ty, zoneName ? 23 : 18, zoneName ? '#a5f5da' : 'rgba(185,212,240,.8)', l ? 'left' : 'right'); });
-  // Tier lines
-  if (lines !== null) TIERS.forEach((r, i) => {
-    const ly = y(lines + r.metres), at = lit[i], half = Math.min(W / 2 - 10, 400), age = at ? (now - at) / 1000 : 0, hit = landed?.i === i;
-    if (ly < -20 || ly > H + 20 || (resting && !at)) return;
-    const pulse = at ? Math.max(0, 1 - age * 1.1) : 0, a = at ? (resting && hit ? Math.max(0, .9 - age * .9) : .5 + pulse * .5) : .38;
-    if (a <= 0) return; if (pulse) { g.fillStyle = rgba(r.color, pulse * .34); g.fillRect(-20, ly - 16 * pulse, W + 40, 32 * pulse); }
-    g.fillStyle = at ? rgba(r.color, a) : `rgba(150,185,220,${a})`; const h = at ? 3 + pulse * 3 : 2;
-    for (let x = -half; x < half; x += 12) g.fillRect(cx + x, ly - h / 2, 8, h);
-    if (!(resting && hit) && ly > 134) text(`${r.name.toUpperCase()} · ${r.points}`, cx + half - 62, ly - 13 - pulse * 3, 19 + pulse * 5, at ? rgba(r.color, Math.min(1, a + .3)) : 'rgba(170,200,232,.75)', 'right', pulse * 16);
+  for (let d = Math.max(0, Math.ceil(top / 20) * 20); d < bot; d += 20) { const big = d % 100 === 0; g.fillStyle = 'rgba(170,208,240,.3)'; g.fillRect(W - (big ? 14 : 7), y(d) - .5, 14, 1.5); if (big && d && !(landed && Math.abs(y(d) - landY()) < 12)) text(d.toLocaleString('en') + 'm', W - 19, y(d), 15, 'rgba(180,212,240,.5)', 'right'); }
+  MARKS.forEach(([d, s], i) => {
+    const ty = y(d); if (ty < 128 || ty > H - 20 || m === 'home' || (lines !== null && TIERS.some(r => Math.abs(y(lines + r.metres) - 10 - ty) < 24)) || (narrow && Math.abs(ty - fy) < 58) || (resting && ty > fy - 150 && ty < fy + 210) || (m === 'ask' && ty > askY - 14 && ty < askY + 240)) return;
+    const l = i % 2 === 0, loud = s === s.toUpperCase(), a = clamp(Math.min(ty - 110, H - ty) / 70), side = clamp(W / 2 - 520, 12, 400); g.globalAlpha = a * (m === 'ask' ? .55 : .92);
+    const at = l ? side + 30 : W - Math.max(76, side + 30); text(s, at, ty, loud ? 21 : 18, loud ? '#e9fbff' : '#d3e4f5', l ? 'left' : 'right', loud ? 9 : 3, loud ? '#58d8ee' : '#4a86b5', loud ? 3 : 1.4);
+    g.fillStyle = 'rgba(200,225,245,.35)'; g.fillRect(l ? side : at + 6, ty - .5, 24, 1.5); g.globalAlpha = 1;
   });
-  // Ink trail and bubbles
-  if (fall && tag && !still && R() < .55) ink.push({ x: cx + tag.x + (R() - .5) * 40, d: depth + tag.off / S - 4, r: 10 + R() * 14, life: 1.5, c: tag.color });
-  ink = ink.filter(p => (p.life -= dt) > 0); for (const p of ink) glow(p.x, y(p.d), p.r + (1.5 - p.life) * 34, p.c, p.life * .24);
-  if (!still && (fall ? R() < .75 : R() < .05)) bubbles.push(m === 'home' || !fall ? { ...bub((R() - .5) * W * .9, 0), d: bot } : bub((R() - .5) * 90 + tag.x, 14 - tag.off));
-  bubbles = bubbles.filter(b => (b.life -= dt * (fall || landed ? 1 : .35)) > 0 && b.d > 4);
-  for (const b of bubbles) { b.d -= b.v * dt / S; const bx = cx + b.x + Math.sin(t * 4 + b.w) * 5, by = y(b.d), s = b.r * P; g.fillStyle = `rgba(200,235,255,${clamp(b.life) * .75})`; if (b.r === 1) g.fillRect(bx, by, P, P); else { g.fillRect(bx, by - s / 2, s, 2); g.fillRect(bx, by + s / 2 + 2, s, 2); g.fillRect(bx - 2, by - s / 2 + 2, 2, s); g.fillRect(bx + s, by - s / 2 + 2, 2, s); } }
-  // The answer itself
+  if (lines !== null) TIERS.forEach((r, i) => {
+    const ly = y(lines + r.metres), at = lit[i], half = Math.min(W / 2 - 14, 392), age = at ? (now - at) / 1000 : 0, hit = landed?.i === i, seen = smooth((now - lineT) / 900 - i * .12);
+    if (ly < -20 || ly > H + 20 || (resting && !at)) return;
+    const pulse = at ? Math.exp(-age * 1.7) : 0, a = at ? (resting ? Math.max(0, .85 - age * (hit ? .8 : .25)) : .62 + pulse * .38) : .34 * seen; if (a <= 0) return;
+    if (at) { g.save(); g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter'; const hh = 26 + pulse * 62; g.globalAlpha = a * (.42 + pulse * .5); g.drawImage(bar(r.color), cx - half * 1.12, ly - hh, half * 2.24, hh * 2); g.restore(); }
+    g.fillStyle = at ? pale(r.color, .35 + pulse * .65) : '#a9c8e4'; g.globalAlpha = a; const n = Math.floor(half / 7); for (let k = -n; k < n; k++) { g.globalAlpha = a * clamp((n - Math.abs(k)) / 9, .15); g.fillRect(cx + k * 7, ly - 1.5, 4, at ? 3 : 2); } g.globalAlpha = 1;
+    if (!(resting && hit) && ly > 134) { g.globalAlpha = Math.min(1, a * 1.25); const s = `${r.name.toUpperCase()} · ${r.points}`, lx2 = cx + half - (narrow ? 44 : 8); text(s, lx2, ly - 13, 17, at ? pale(r.color, .6) : '#c4daee', 'right', at ? 6 + pulse * 10 : 0, r.color, 1.6); const tw = g.measureText(s).width + s.length * 1.6; draw(sprite(r.id, '', 1), lx2 - tw - 20, ly - 14, .62, false, at ? 1 : .6); g.globalAlpha = 1; }
+  });
+  // --- ink, bubbles
+  if (fall && tag && !still && R() < .16 + speed * .14) ink.push(blot(tag.x + (R() - .5) * 18, depth + tag.off / S - 3, 5 + R() * 8, tag.color));
+  ink = ink.filter(p => (p.life -= dt * (landed ? 1.4 : 1)) > 0);
+  for (const p of ink) { const a = clamp(p.life / 2.2), r = p.r * (1 + (1 - a) * 1.7), x = cx + (p.x += p.vx * dt), yy = y(p.d -= dt * 4), dk = mix(hex(p.c), [30, 6, 20], .42); glow(g, x, yy, r * 2.3, css(dk), a * .5); g.fillStyle = css(dk); for (const [u, v, s] of p.dots) { g.globalAlpha = a * s * .6; const z = Math.round(r * .5 / P) * P; g.fillRect(Math.round((x + u * r) / P) * P - z / 2, Math.round((yy + v * r) / P) * P - z / 2, z, z); } g.globalAlpha = 1; }
+  if (!still && R() < (fall ? .3 + speed * .3 : .035)) bubbles.push(fall ? bub((R() - .5) * 60 + (tag?.x || 0), 14 - (tag?.off || 0)) : { ...bub((R() - .5) * W * .9, 0), d: bot });
+  bubbles = bubbles.filter(b => (b.life -= dt * (fall || landed ? .8 : .45)) > 0 && b.d > 3);
+  for (const b of bubbles) { b.d -= b.v * dt / S; const x = cx + b.x + Math.sin(t * 3 + b.w) * 4, yy = y(b.d), a = clamp(b.life) * .72; if (b.r === 1) { g.fillStyle = `rgba(205,240,255,${a})`; g.fillRect(x, yy, 3, 3); } else { const r = b.r * 1.9; g.strokeStyle = `rgba(190,232,250,${a})`; g.lineWidth = 1.5; g.beginPath(); g.arc(x, yy, r, 0, 7); g.stroke(); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x - r * .5, yy - r * .5, 1.5, 1.5); } }
+  // --- the answer
   if (tag) {
-    const hush = fall ? clamp((now - fall.t0 - fall.ms) / HUSH) : 0, age = (now - tag.t0) / 1000, v = clamp(Math.abs(vel) / 420), pop = still ? 1 : age < .3 ? 1 + Math.sin(age / .3 * Math.PI) * .22 : 1;
-    if (!still) { tag.a = Math.sin(age * 2.1) * (.05 + v * .09); tag.x = Math.sin(age * 1.5) * (7 + v * 18); }
-    let s = tag.label, size = 29; g.font = `${size}px Px,monospace`; while (g.measureText(s).width > W - 96 && size > 19) g.font = `${--size}px Px,monospace`; while (g.measureText(s).width > W - 96) s = s.slice(0, -3) + '…”';
-    const w = g.measureText(s).width + 64, h = 46; tag.w = w;
-    g.save(); g.translate(cx + tag.x, fy + 22); g.rotate(tag.a); g.scale(pop * (1 - v * .05) * (1 + hush * .09), pop * (1 + v * .1) * (1 + hush * .09)); notched(-w / 2, -h / 2, w, h); g.fillStyle = '#1c1533'; g.shadowColor = tag.color; g.shadowBlur = 18 + v * 14 + hush * 40; g.fill(); g.shadowBlur = 0;
-    text(s, -12, 1, size, tag.color, 'center', 10); text('▼', w / 2 - 22, 1 + Math.sin(t * 12) * 3 * v, 21, tag.color, 'center'); g.restore();
+    const hush = fall ? clamp((now - fall.t0 - fall.ms) / HUSH) : 0, age = (now - tag.t0) / 1000, pop = still ? 1 : age < .4 ? 1 + Math.sin(age / .4 * Math.PI) * .13 : 1;
+    if (!still) { const calm = 1 - hush; tag.a = Math.sin(age * 1.9) * (.03 + speed * .06) * calm; tag.x = Math.sin(age * 1.4) * (5 + speed * 12) * calm; }
+    let s = tag.label, size = 27; const fit = () => { g.font = `${size}px VT,monospace`; return g.measureText(s).width + s.length * 2; };
+    while (fit() > W - 96 && size > 18) size--; while (fit() > W - 96) s = s.slice(0, -3) + '…”';
+    const w = fit() + 58, h = 42; tag.w = w;
+    g.save(); g.translate(cx + tag.x, fy + 22); g.rotate(tag.a); g.scale(pop * (1 + hush * .06), pop * (1 + speed * .04 + hush * .06));
+    g.shadowColor = rgba(tag.color, .35 + hush * .6); g.shadowBlur = 16 + hush * 46; notched(-w / 2, -h / 2, w, h); g.fillStyle = `rgba(${mix([13, 20, 40], [28, 38, 66], dark)},.9)`; g.fill(); g.shadowBlur = 0;
+    text(s, -13, 1, size, pale(tag.color, .42 + hush * .5), 'center', 7 + hush * 12, tag.color, 2); text('▼', w / 2 - 22, 1 + Math.sin(t * 5) * 2, 18, pale(tag.color, .3), 'center', 4, tag.color, 0); g.restore();
   }
-  // Banner creature
+  // --- landing
   if (landed) {
-    const age = (now - landed.t0) / 1000, k = still ? 1 : clamp(age / .75), e = 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2, im = sprite(landed.t.id), z = (H < 560 ? 3 : 5) * Math.max(.05, e), by = landY() - (H < 560 ? 58 : 92) + Math.sin(t * 2) * 5;
-    if (landed.t.id === 'gem' && !still) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + t * .35; g.fillStyle = `rgba(255,216,74,${.1 + .05 * Math.sin(t * 3 + i)})`; g.beginPath(); g.moveTo(cx, by); g.lineTo(cx + Math.cos(a) * 460, by + Math.sin(a) * 460); g.lineTo(cx + Math.cos(a + .2) * 460, by + Math.sin(a + .2) * 460); g.fill(); }
-    glow(cx, by - 14, 96 * e, landed.t.color, .36); draw(im, cx, by, z, false, clamp(age * 8));
-    if (!narrow) text('YOU', W - 74, landY(), 18, '#ffb04d', 'right'); g.fillStyle = '#ffb04d'; g.fillRect(W - (narrow ? 34 : 70), landY() - 1, narrow ? 18 : 54, 2); g.fillRect(W - 12, landY() - 6, 12, 12);
+    const age = (now - landed.t0) / 1000, k = still ? 1 : clamp(age / .75), e = 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2, by = landY() - (H < 560 ? 58 : 92) + Math.sin(t * 1.6) * 5, z = (H < 560 ? 1.6 : 2.6) * Math.max(.05, e);
+    if (landed.t.id === 'gem' && !still) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + t * .22, w = .07 + .05 * Math.sin(t + i * 2), q = g.createRadialGradient(cx, by, 0, cx, by, 520); q.addColorStop(0, 'rgba(255,214,90,.34)'); q.addColorStop(1, 'rgba(255,170,40,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(cx, by); g.lineTo(cx + Math.cos(a - w) * 520, by + Math.sin(a - w) * 520); g.lineTo(cx + Math.cos(a + w) * 520, by + Math.sin(a + w) * 520); g.fill(); } g.restore(); }
+    glow(g, cx, by, 120 * e, landed.t.color, .34 + .4 * Math.exp(-age * 3)); g.save(); g.shadowColor = landed.t.color; g.shadowBlur = 22; draw(sprite(landed.t.id, '', 1), cx, by, z, false, clamp(age * 6)); g.restore();
+    if (!narrow) text('YOU', W - 74, landY(), 17, '#ffd9a0', 'right', 5, '#ffb04d', 2); g.fillStyle = '#ffb04d'; g.fillRect(W - (narrow ? 34 : 68), landY() - .5, narrow ? 18 : 52, 1.5); g.fillRect(W - 10, landY() - 5, 10, 10);
   }
-  for (const r of rings) { if ((r.wait -= dt) > 0) continue; r.life -= dt; r.r += r.v * dt; const n = Math.max(24, Math.floor(r.r / 5)); g.fillStyle = rgba(r.c, clamp(r.life) * .75); for (let i = 0; i < n; i++) { const a = i / n * 6.283; g.fillRect(cx + Math.round(Math.cos(a) * r.r / P) * P, landY() + 10 + Math.round(Math.sin(a) * r.r * .55 / P) * P, P * 1.6, P * 1.6); } }
+  for (const r of rings) { if ((r.wait -= dt) > 0) continue; r.life -= dt; r.r += r.v * dt; r.v *= 1 - dt * .9; const a = clamp(r.life); g.save(); g.translate(cx, landY() + 10); g.scale(1, .5); for (const [lw, aa] of [[26, .08], [10, .14], [2.5, .5]]) { g.strokeStyle = rgba(r.c, a * a * aa); g.lineWidth = lw; g.beginPath(); g.arc(0, 0, r.r, 0, 7); g.stroke(); } g.restore(); }
   rings = rings.filter(r => r.life > 0);
   bits = bits.filter(p => (p.life -= dt) > 0 && p.y < H + 30);
-  for (const p of bits) { p.vy += p.grav * dt; p.vx *= 1 - dt * 1.4; p.vy *= 1 - dt * (p.grav ? .9 : .1); p.x += p.vx * dt + (p.flip ? Math.sin(t * 3 + p.flip) * .8 : 0); p.y += p.vy * dt; g.globalAlpha = clamp(p.life * 2.2); g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.flip ? p.s * (.4 + Math.abs(Math.sin(t * 5 + p.flip))) : p.s); }
+  for (const p of bits) { p.vy += p.grav * dt; p.vx *= 1 - dt * 1.5; p.vy *= 1 - dt * (p.flip ? .1 : 1.1); p.x += p.vx * dt + (p.flip ? Math.sin(t * 3 + p.flip) * .8 : 0); p.y += p.vy * dt; g.globalAlpha = clamp(p.life * 1.4); g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.flip ? p.s * (.4 + Math.abs(Math.sin(t * 5 + p.flip))) : p.s); }
   g.globalAlpha = 1;
-  // The seahorse follows whatever you sank
-  const gx = fall ? cx + (tag?.w || 160) / 2 + 26 + Math.sin(t * 3.4) * 16 : m === 'result' ? cx - Math.min(W * .36, 210) + Math.sin(t * .9) * 26 : W * (m === 'home' ? .74 : .1) + Math.sin(t * .5) * W * .05;
-  const gy = fall ? fy + 6 + Math.cos(t * 4.1) * 18 : m === 'result' ? landY() - 90 + Math.cos(t * 1.3) * 22 : H * (m === 'home' ? .72 : .66) + Math.cos(t * .8) * 16;
-  const pull = fall ? 26 : 9; pal.vx += ((gx - pal.x) * pull - pal.vx * 7) * dt; pal.vy += ((gy - pal.y) * pull - pal.vy * 7) * dt; pal.x += pal.vx * dt; pal.y += pal.vy * dt;
+  // --- the seahorse follows whatever you sank
+  const gx = fall ? cx + (tag?.w || 160) / 2 + 16 + Math.sin(t * 2.4) * 14 : m === 'result' ? cx - Math.min(W * .36, 210) + Math.sin(t * .9) * 26 : W * (m === 'home' ? .74 : .1) + Math.sin(t * .5) * W * .05;
+  const gy = fall ? fy + 4 + Math.cos(t * 2.9) * 16 : m === 'result' ? landY() - 90 + Math.cos(t * 1.3) * 22 : H * (m === 'home' ? .72 : .66) + Math.cos(t * .8) * 16;
+  const pull = fall ? 22 : 7; pal.vx += ((gx - pal.x) * pull - pal.vx * 6.5) * dt; pal.vy += ((gy - pal.y) * pull - pal.vy * 6.5) * dt; pal.x += pal.vx * dt; pal.y += pal.vy * dt;
   if (Math.abs(pal.vx) > 14) pal.face = Math.sign(pal.vx);
-  glow(pal.x, pal.y, 62, '#ffa53a', .3 + .07 * Math.sin(t * 3)); draw(sprite('seahorse'), pal.x, pal.y, P, pal.face < 0, 1, clamp(pal.vy / 900, -.4, .4) * pal.face);
+  glow(g, pal.x, pal.y, 70, '#ff9d3a', .3 + .06 * Math.sin(t * 2.4)); g.save(); g.shadowColor = '#ff9d3a'; g.shadowBlur = 12; draw(sprite('seahorse', '', 1), pal.x, pal.y, 1.3, pal.face < 0, 1, clamp(pal.vy / 900, -.4, .4) * pal.face); g.restore();
   g.restore();
 }
-document.fonts?.load('20px Px').catch(() => {});
+document.fonts?.load('20px VT').catch(() => {});
 requestAnimationFrame(frame);

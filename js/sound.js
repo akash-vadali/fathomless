@@ -49,3 +49,5 @@ export const wrong = () => { tone(196, 0, .11, 'square', .06); tone(147, .1, .16
 export const tick = () => tone(1100, 0, .04, 'square', .035);
 export const timeout = () => { tone(330, 0, .2, 'square', .06, 260); tone(220, .2, .5, 'square', .06, 90); };
 export const press = () => tone(600, 0, .06, 'square', .04, 900);
+export const key = () => tone(900 + Math.random() * 500, 0, .035, 'sine', .035, 1700);
+export const surface = () => { splash(.22, 500, 2600, 2.6); tone(180, .1, 2.4, 'sine', .08, 70); };

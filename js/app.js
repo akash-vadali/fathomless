@@ -26,9 +26,9 @@ function fit() {
 addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit); window.visualViewport?.addEventListener('scroll', fit);
 
 // The card is fixed to the water: when the dive starts it is left behind above.
-scene.watch((d, startY, falling) => {
-  if (!falling) return;
-  $('depth').textContent = m(Math.round(d));
+scene.watch((d, startY, moving) => {
+  if (!moving || !['ask', 'fall'].includes(body.dataset.screen)) return;
+  if (body.dataset.screen === 'fall') $('depth').textContent = m(Math.round(d));
   const up = startY - parseFloat(document.documentElement.style.getPropertyValue('--card'));
   $('ask').style.transform = `translateY(${up}px)`; $('ask').style.opacity = up < -60 ? Math.max(0, 1 + (up + 60) / 120) : 1;
 });
@@ -54,7 +54,7 @@ function countUp(from, to) {
 }
 
 function showHome() {
-  screen('home'); scene.setDepth(0);
+  screen('home'); body.classList.remove('intro'); scene.setDepth(0);
   const best = store.get('best'), saved = store.get('dive');
   $('best').textContent = best ? `★ deepest dive ${m(best.depth)}, ${best.rounds} ${best.rounds === 1 ? 'prompt' : 'prompts'}` : '';
   $('resume').hidden = !saved;
@@ -63,19 +63,21 @@ function showHome() {
 
 function begin(saved) {
   dive = saved || { depth: 0, score: 0, log: [], prev: store.get('best')?.depth || 0 };
-  scene.setDepth(dive.depth); sound.press();
-  nextRound();
+  scene.setDepth(dive.depth, !dive.depth); sound.press();
+  nextRound(!dive.log.length);
 }
 
-async function nextRound() {
+async function nextRound(opening) {
   scene.clearLines(); $('ask').style.transform = ''; $('ask').style.opacity = '';
   $('answer').value = ''; $('msg').textContent = ''; $('form').classList.remove('low', 'no');
   $('depth').textContent = m(dive.depth); $('score').textContent = dive.score.toLocaleString('en'); $('round').textContent = $('label').textContent = `prompt ${dive.log.length + 1}`; pips();
   $('prompt').textContent = '…'; $('rule').textContent = '';
   setBusy(true, 'SINK'); drawClock(SECONDS);
   screen('ask');
+  if (opening && !calm) body.classList.add('intro');
   $('answer').focus({ preventScroll: true }); // inside the tap, so phones open the keyboard
   const mine = round = { over: false };
+  const ready = opening && !calm ? descent(mine) : null;
   let cat;
   try { cat = await deck.deal(); } catch {
     if (round !== mine) return;
@@ -83,12 +85,27 @@ async function nextRound() {
     setTimeout(() => { if (round === mine) nextRound(); }, 3000); return;
   }
   if (round !== mine) return;
-  Object.assign(mine, { cat, match: buildMatcher(cat), ends: performance.now() + SECONDS * 1000, asking: false, lastTick: 6 });
   $('prompt').textContent = cat.prompt; $('rule').textContent = cat.rule;
+  await ready; body.classList.remove('intro');
+  if (round !== mine) return;
+  Object.assign(mine, { cat, match: buildMatcher(cat), ends: performance.now() + SECONDS * 1000, asking: false, lastTick: 6 });
   setBusy(false, 'SINK'); $('answer').focus({ preventScroll: true });
   clearInterval(timer); timer = setInterval(tick, 100);
   deck.prepare().catch(() => {});
 }
+
+// The first dive opens with the camera sinking from the sky while a short countdown runs.
+async function descent(mine) {
+  scene.descend(2900); sound.surface();
+  for (const n of [3, 2, 1]) {
+    if (round !== mine) return;
+    $('count').textContent = `going under · clock starts in ${n}`;
+    await new Promise(r => setTimeout(r, 1000));
+  }
+}
+$('answer').addEventListener('input', () => {
+  const r = $('answer').getBoundingClientRect(); scene.puff(r.left + Math.min(r.width - 20, 18 + $('answer').value.length * 11), r.top - 4); sound.key();
+});
 
 function setBusy(busy, label) { $('drop').disabled = busy; $('drop').textContent = label; }
 function drawClock(left) {
@@ -160,7 +177,7 @@ async function finish(hit) {
 }
 
 function endDive() {
-  clearInterval(timer); round = null; store.set({ dive: null });
+  clearInterval(timer); round = null; body.classList.remove('intro'); store.set({ dive: null });
   if (!dive.log.length) return showHome();
   scene.setDepth(dive.depth); sound.press();
   const n = dive.log.length, isBest = dive.depth > dive.prev, best = store.get('best');
@@ -189,7 +206,7 @@ function logRow(r) {
 
 $('start').onclick = () => { store.set({ dive: null }); begin(); };
 $('resume').onclick = () => begin(store.get('dive'));
-$('next').onclick = nextRound;
+$('next').onclick = () => nextRound();
 $('again').onclick = () => begin();
 $('tohome').onclick = showHome;
 $('end').onclick = () => {

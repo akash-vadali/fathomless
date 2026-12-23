@@ -38,11 +38,11 @@ with tempfile.TemporaryDirectory() as tmp:
     ids = json.loads(run("-c", "import sys,json;sys.path.insert(0,'tools');from catlist import categories;print(json.dumps([c['id'] for c in categories()]))").stdout)
     two = ",".join(ids[:2])
     DIE[0] = 9; r = run("tools/generate.py", "--only", two); ok("a dead model stops it cleanly", "Lost contact" in r.stdout and not (d / f"data/categories/{ids[0]}.json").exists(), r.stderr[-300:])
-    kept = CALLS[0] - 1; CALLS[0] = 0; DIE[0] = 10**9; r = run("tools/generate.py", "--only", ids[0]); first = CALLS[0]
-    r2 = run("tools/generate.py", "--only", ids[1]); CALLS[0] = 0; run("tools/generate.py", "--only", ids[0]); ok("replies are reused after a restart", CALLS[0] == 0, f"{first} new calls after {kept} kept")
+    kept = CALLS[0] - 1; CALLS[0] = 0; DIE[0] = 10**9; r = run("tools/generate.py", "--only", ids[0], "--target", "1000"); first = CALLS[0]
+    r2 = run("tools/generate.py", "--only", ids[1]); m2 = len(json.loads((d / f"data/categories/{ids[1]}.json").read_text())["answers"]); ok("aims for 100 by default", 95 <= m2 <= 106, f"{m2} answers in {CALLS[0] - first} model calls"); CALLS[0] = 0; run("tools/generate.py", "--only", ids[0], "--target", "1000"); ok("replies are reused after a restart", CALLS[0] == 0, f"{first} new calls after {kept} kept")
     c = json.loads((d / f"data/categories/{ids[0]}.json").read_text()); names = [a["a"] for a in c["answers"]]
     ok("exactly one gem even when the pick is nonsense", sum(a["t"] == "gem" for a in c["answers"]) == 1)
-    n = len(names); share = sum(a["t"] == "deep" for a in c["answers"]) / n; ok("reaches about 1,000 answers, mostly deep cuts", 1000 <= n <= 1006 and share > .6, f"{n} answers, {share:.0%} deep")
+    n = len(names); share = sum(a["t"] == "deep" for a in c["answers"]) / n; ok("reaches 1,000 answers when asked, mostly deep cuts", 1000 <= n <= 1006 and share > .6, f"{n} answers, {share:.0%} deep")
     ok("answers the checker refused are gone", not any("Fake" in n for n in names)); ok("known wrong answers are gone", "Wrong 1" not in names and "Wrong 1" in c["rejects"])
     ok("shared alias goes to one answer only", sum("shared alias" in a.get("x", []) for a in c["answers"]) <= 1); ok("validator passes on the result", run("tools/validate.py").returncode == 0, f"{len(names)} answers")
     s = json.loads((d / f"data/categories/{ids[1]}.json").read_text()); s["answers"].append({"a": "Second", "t": "gem"}); (d / f"data/categories/{ids[1]}.json").write_text(json.dumps(s)); v = run("tools/validate.py"); ok("validator catches a second gem", v.returncode == 1 and "2 gems" in v.stdout)

@@ -1,6 +1,6 @@
 // Pixel art, drawn here as text. One letter is one pixel; '.' is empty.
 const C = { c: '#ffb13d', d: '#d9702a', h: '#fff0b8', l: '#ffe08a', w: '#ffffff', k: '#0a1020', a: '#8fa6bb', e: '#dcd6ee', f: '#62c9ff', o: '#ff9a3c', O: '#cf641b', r: '#d8343c', R: '#ffd9c9', q: '#ff8f7a',
-  v: '#5a45b8', V: '#8d72f0', p: '#ff7bd5', g: '#d99a1f', y: '#ffd84a', W: '#fff6ec', s: '#e8d7e6', n: '#2a1838', t: '#5b2a4a', b: '#ffd98a', x: '#6df2c4' };
+  v: '#5a45b8', V: '#8d72f0', p: '#ff7bd5', g: '#d99a1f', y: '#ffd84a', W: '#fff6ec', s: '#e8d7e6', n: '#1b1430', t: '#4a2444', b: '#ffd98a', x: '#6df2c4' };
 const A = {
   seahorse: `...cc......
 ..cccc.....
@@ -189,34 +189,22 @@ y..######...#
 ####################`,
 };
 const made = new Map();
-export function sprite(name, tint) {
-  const key = name + (tint || '');
+// `fine` doubles the detail: corners are rounded off (Scale2x), then edges facing up catch the light.
+export function sprite(name, tint = '', fine = false) {
+  const key = name + tint + (fine ? '*' : '');
   if (made.has(key)) return made.get(key);
-  const rows = A[name].split('\n'), c = document.createElement('canvas');
-  c.width = Math.max(...rows.map(r => r.length)); c.height = rows.length;
-  const g = c.getContext('2d');
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') { g.fillStyle = ch === '#' ? tint : C[ch]; g.fillRect(x, y, 1, 1); } }));
-  made.set(key, c);
-  return c;
-}
-// Grown rather than drawn: kelp fronds and rock spires, different for each seed.
-export function plant(kind, seed, tint) {
-  const key = kind + seed + tint;
-  if (made.has(key)) return made.get(key);
-  let s = seed * 9301 + 49297; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  const c = document.createElement('canvas'), g = c.getContext('2d');
-  if (kind === 'kelp') {
-    c.width = 34; c.height = 70 + Math.floor(R() * 50); g.fillStyle = tint;
-    let x = 17;
-    for (let y = c.height; y > 0; y--) {
-      if (y % 9 === 0) x += R() < .5 ? -1 : 1;
-      g.fillRect(x, y, 2, 1);
-      if (y % 7 === 0 && y > 4) { const side = (y / 7) % 2 ? 1 : -1, len = Math.min(12, 4 + (c.height - y) / 6 + R() * 3); for (let i = 1; i < len; i++) g.fillRect(x + side * i + (side < 0 ? 0 : 1), y - Math.floor(i * .8), 1, i < len * .3 ? 2 : i < len * .8 ? 4 : 2); }
-    }
-  } else {
-    c.width = 40; c.height = 50 + Math.floor(R() * 40); g.fillStyle = tint;
-    for (let k = 0; k < 4; k++) { const h = c.height * (.4 + R() * .6), x = 4 + k * 9; for (let y = 0; y < h; y++) { const w = 2 + (y / h) * 9 + Math.sin(y * .7 + k) * 1.2; g.fillRect(Math.round(x - w / 2), c.height - Math.round(h) + y, Math.round(w), 1); } }
+  let px = A[name].split('\n').map(r => [...r].map(ch => ch === '.' ? null : ch === '#' ? tint : C[ch] || tint));
+  const wide = Math.max(...px.map(r => r.length)); px.forEach(r => { while (r.length < wide) r.push(null); });
+  if (fine) {
+    const at = (x, y) => px[y]?.[x] ?? null, out = [];
+    px.forEach((r, y) => { const a = [], b = []; r.forEach((e, x) => { const u = at(x, y - 1), d = at(x, y + 1), l = at(x - 1, y), q = at(x + 1, y), open = u !== d && l !== q; a.push(open && l === u ? l : e, open && u === q ? q : e); b.push(open && l === d ? l : e, open && d === q ? q : e); }); out.push(a, b); });
+    px = out;
   }
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = px[0].length; c.height = px.length;
+  px.forEach((r, y) => r.forEach((e, x) => {
+    if (!e) return; g.fillStyle = e; g.fillRect(x, y, 1, 1);
+    if (fine && !tint) { const up = !px[y - 1]?.[x], down = !px[y + 1]?.[x], low = y / px.length; g.fillStyle = up ? 'rgba(255,255,255,.3)' : down ? 'rgba(6,8,30,.34)' : `rgba(6,8,30,${low * .16})`; g.fillRect(x, y, 1, 1); }
+  }));
   made.set(key, c);
   return c;
 }

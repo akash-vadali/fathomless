@@ -78,7 +78,7 @@ Then do them all, uploading to GitHub after every 5 so the live site grows as it
 python3 tools/generate.py --push
 ```
 
-It aims for 1,000 answers per category, ranked by rarity, and stops early where that many do not exist (there are only 50 US states). A full run can take days on a home computer. It prints the time left, and `--target 300` makes it much quicker. Stop it whenever you like and run it again: it carries on from the step where it stopped.
+It aims for 100 answers per category, ranked by rarity, and stops early where that many do not exist (there are only 50 US states). It prints the time left. Use `--target 300` for longer lists. Stop it whenever you like and run it again: it carries on from the step where it stopped.
 
 To add a category this way, add a line to the file and run it again.
 
@@ -110,4 +110,4 @@ node tests/deck.mjs
 
 ## Credits
 
-The rarity-dive idea and pacing are inspired by [Krillion](https://krillion.io/). This project is not connected to it: the code, pixel art, sounds and questions here are its own. The fonts are Jersey 15 and Pixelify Sans, under the SIL Open Font License (see `fonts/`).
+The rarity-dive idea and pacing are inspired by [Krillion](https://krillion.io/). This project is not connected to it: the code, pixel art, sounds and questions here are its own. The scenery in `art/` is rendered by `tools/art.py`. The fonts are VT323 and Pixelify Sans, under the SIL Open Font License (see `fonts/`).
