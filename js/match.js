@@ -5,7 +5,7 @@ export function norm(text) {
   return text.toLowerCase()
     .replace(/[øłđðæœßþı]/g, c => SPECIAL[c])
     .normalize('NFKD').replace(/\p{M}/gu, '')
-    .replace(/['’‘`´.]/g, '').replace(/&/g, ' and ')
+    .replace(/['’‘`´.]/g, '').replace(/&/g, ' and ').replace(/#/g, ' sharp ').replace(/\+/g, ' plus ')
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
     .replace(/^(the|a|an) (?=.)/, '')
     .replace(/\bsaint\b/g, 'st');

@@ -1,0 +1,40 @@
+{
+ "id": "letter-greek-alphabet",
+ "subject": "Language",
+ "prompt": "Name a letter of the Greek alphabet",
+ "rule": "Any of the 24.",
+ "source": "hand",
+ "rejects": [
+  "Aleph",
+  "Bravo",
+  "Echo",
+  "Digamma"
+ ],
+ "answers": [
+  {"a": "Alpha", "t": "plankton"},
+  {"a": "Beta", "t": "plankton"},
+  {"a": "Gamma", "t": "plankton"},
+  {"a": "Delta", "t": "plankton"},
+  {"a": "Omega", "t": "plankton"},
+  {"a": "Pi", "t": "plankton"},
+  {"a": "Alphabet soup", "t": "clever"},
+  {"a": "Sigma", "t": "schooler"},
+  {"a": "Theta", "t": "schooler"},
+  {"a": "Epsilon", "t": "schooler"},
+  {"a": "Lambda", "t": "schooler"},
+  {"a": "Zeta", "t": "schooler"},
+  {"a": "Kappa", "t": "rare"},
+  {"a": "Phi", "t": "rare"},
+  {"a": "Omicron", "t": "rare"},
+  {"a": "Eta", "t": "rare"},
+  {"a": "Iota", "t": "rare"},
+  {"a": "Chi", "t": "rare"},
+  {"a": "Psi", "t": "rare"},
+  {"a": "Rho", "t": "rare"},
+  {"a": "Tau", "t": "rare"},
+  {"a": "Mu", "t": "deep"},
+  {"a": "Nu", "t": "deep"},
+  {"a": "Upsilon", "t": "deep"},
+  {"a": "Xi", "t": "gem"}
+ ]
+}

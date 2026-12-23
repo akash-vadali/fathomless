@@ -4,7 +4,8 @@
     python3 tools/import_text.py content/starter.txt
 """
 import re, sys
-from common import TIERS, rebuild_index, save_category
+from catlist import categories
+from common import CATS, STANDINS, TIERS, norm, rebuild_index, save_category
 
 def parse(text):
     cat = None
@@ -41,10 +42,15 @@ def parse(text):
         yield cat
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    paths = [a for a in sys.argv[1:] if a != "--standin"]
+    standin = "--standin" in sys.argv
+    if not paths:
         sys.exit(__doc__)
-    for path in sys.argv[1:]:
+    listed = {norm(c["prompt"]): c["id"] for c in categories()}
+    for path in paths:
         for c in parse(open(path, encoding="utf-8").read()):
-            save_category(c)
+            if standin:                      # must carry the id its replacement will have
+                c["id"] = listed.get(norm(c["prompt"])) or sys.exit(f"{c['prompt']!r} is not in content/categories.txt")
+            save_category(c, STANDINS if standin else CATS)
             print(f"{c['id']}: {len(c['answers'])} answers")
-    print(f"index: {rebuild_index()} categories")
+    print(f"index: {rebuild_index(STANDINS, 'standins.json') if standin else rebuild_index()} categories")

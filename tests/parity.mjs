@@ -2,8 +2,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { norm, buildMatcher } from '../js/match.js';
-const dir = new URL('../data/categories/', import.meta.url);
-const cats = Object.fromEntries(readdirSync(dir).filter(f => f.endsWith('.json')).map(f => [f.slice(0, -5), JSON.parse(readFileSync(new URL(f, dir)))]));
+const cats = {};
+for (const d of ['standins', 'categories']) { const dir = new URL(`../data/${d}/`, import.meta.url); for (const f of readdirSync(dir).filter(f => f.endsWith('.json'))) cats[f.slice(0, -5)] = JSON.parse(readFileSync(new URL(f, dir))); }
 let bad = 0;
 const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
 const words = Object.values(cats).flatMap(c => c.answers.flatMap(a => [a.a, ...(a.x || [])]));

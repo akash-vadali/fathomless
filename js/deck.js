@@ -3,15 +3,17 @@ import * as store from './store.js';
 const cache = new Map();
 let index = [], ready = null;
 
+const list = async name => { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(name + ' ' + r.status); return r.json(); };
+// Stand-ins fill in for categories that have not been generated yet, and step aside once they have.
 export async function loadIndex() {
-  const r = await fetch('data/index.json');
-  if (!r.ok) throw new Error('index ' + r.status);
-  index = await r.json();
+  const [main, spare] = await Promise.all([list('index'), list('standins').catch(() => [])]);
+  const have = new Set(main.map(c => c.id));
+  index = [...main, ...spare.filter(c => !have.has(c.id)).map(c => ({ ...c, spare: true }))];
   return index.length;
 }
 export function category(id) {
   if (!cache.has(id)) {
-    const p = fetch(`data/categories/${id}.json`).then(r => { if (!r.ok) throw new Error(id + ' ' + r.status); return r.json(); });
+    const p = fetch(`data/${index.find(c => c.id === id)?.spare ? 'standins' : 'categories'}/${id}.json`).then(r => { if (!r.ok) throw new Error(id + ' ' + r.status); return r.json(); });
     p.catch(() => cache.delete(id));
     cache.set(id, p);
   }

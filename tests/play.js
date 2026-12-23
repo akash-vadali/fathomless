@@ -5,11 +5,11 @@ const [, , url, only] = process.argv, shots = process.env.SHOTS;
 let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n, x); };
 const open = async (b, opt = {}) => { const p = await (await b.newContext({ viewport: { width: 1000, height: 700 }, reducedMotion: 'reduce', ...opt })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(url); await p.waitForSelector('#start:enabled'); return p; };
 const ready = p => p.waitForFunction(() => document.body.dataset.screen === 'ask' && !document.querySelector('#drop').disabled);
-const cat = p => p.evaluate(async () => { const q = document.querySelector('#prompt').textContent, i = await (await fetch('data/index.json')).json(); return (await fetch(`data/categories/${i.find(c => c.prompt === q).id}.json`)).json(); });
+const cat = p => p.evaluate(async () => { const q = document.querySelector('#prompt').textContent; for (const [list, dir] of [['index', 'categories'], ['standins', 'standins']]) { const e = (await (await fetch(`data/${list}.json`)).json()).find(c => c.prompt === q); if (e) return (await fetch(`data/${dir}/${e.id}.json`)).json(); } });
 const say = async (p, t) => { await p.fill('#answer', t); await p.press('#answer', 'Enter'); };
 const T = {
   async rounds(b) {
-    const p = await open(b); const total = await p.evaluate(async () => (await (await fetch('data/index.json')).json()).length), n = Math.min(total, 25) * (total < 26 ? 2 : 1), seen = []; let depth = 0;
+    const p = await open(b); const total = await p.evaluate(async () => { const g = async n => (await (await fetch(`data/${n}.json`)).json()).map(c => c.id); return new Set([...await g('index'), ...await g('standins')]).size; }), n = Math.min(total, 36), seen = []; let depth = 0;
     await p.click('#start');
     const M = { plankton: 100, clever: 150, schooler: 300, rare: 600, deep: 850, gem: 1000 }, order = Object.keys(M);
     for (let i = 0; i < n; i++) { await ready(p); const c = await cat(p); seen.push(c.id); const a = c.answers.find(a => a.t === order[i % 6]); depth += M[a.t]; await say(p, a.a); await p.waitForSelector('#next:visible'); if (i < n - 1) await p.click('#next'); }

@@ -1,0 +1,43 @@
+{
+ "id": "james-bond-film",
+ "subject": "Film",
+ "prompt": "Name a James Bond film",
+ "rule": "Official films and the two unofficial ones.",
+ "source": "hand",
+ "rejects": [
+  "Mission Impossible",
+  "Kingsman",
+  "Johnny English",
+  "The Bourne Identity"
+ ],
+ "answers": [
+  {"a": "Skyfall", "t": "plankton"},
+  {"a": "Casino Royale", "t": "plankton"},
+  {"a": "Goldfinger", "t": "plankton"},
+  {"a": "GoldenEye", "t": "plankton"},
+  {"a": "Spectre", "t": "plankton"},
+  {"a": "No Time to Die", "t": "plankton"},
+  {"a": "Dr. No", "t": "plankton", "x": ["doctor no"]},
+  {"a": "Premium Bonds", "t": "clever"},
+  {"a": "Austin Powers", "t": "clever"},
+  {"a": "Live and Let Die", "t": "schooler"},
+  {"a": "Quantum of Solace", "t": "schooler"},
+  {"a": "Moonraker", "t": "schooler"},
+  {"a": "Diamonds Are Forever", "t": "schooler"},
+  {"a": "Die Another Day", "t": "schooler"},
+  {"a": "From Russia with Love", "t": "schooler"},
+  {"a": "The Spy Who Loved Me", "t": "schooler"},
+  {"a": "You Only Live Twice", "t": "rare"},
+  {"a": "Thunderball", "t": "rare"},
+  {"a": "Octopussy", "t": "rare"},
+  {"a": "The Man with the Golden Gun", "t": "rare"},
+  {"a": "For Your Eyes Only", "t": "rare"},
+  {"a": "Tomorrow Never Dies", "t": "rare"},
+  {"a": "The World Is Not Enough", "t": "rare"},
+  {"a": "On Her Majesty's Secret Service", "t": "rare"},
+  {"a": "A View to a Kill", "t": "rare"},
+  {"a": "The Living Daylights", "t": "deep"},
+  {"a": "Licence to Kill", "t": "deep", "x": ["license to kill"]},
+  {"a": "Never Say Never Again", "t": "gem"}
+ ]
+}

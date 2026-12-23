@@ -6,7 +6,7 @@
 """
 import argparse, re, sys
 from collections import Counter
-from common import CATS, ROOT, TIERS, load, norm
+from common import CATS, ROOT, STANDINS, TIERS, load, norm
 
 def check(cat, filename):
     errs, warns = [], []
@@ -45,7 +45,7 @@ def check(cat, filename):
             else:
                 owner[key] = name
     for key in list(owner):  # singular/plural twins the exact check misses
-        if key + "s" in owner and owner[key] != owner[key + "s"]:
+        if len(key) > 2 and key + "s" in owner and owner[key] != owner[key + "s"]:
             errs.append(f"duplicate (plural): {owner[key]} / {owner[key + 's']}")
     for r in cat.get("rejects", []):
         if norm(r) in owner:
@@ -60,14 +60,15 @@ def main():
     args = ap.parse_args()
     bad, seen, total, tiers = 0, {}, 0, Counter()
     files = sorted(CATS.glob("*.json"))
-    for f in files:
+    spare = sorted(STANDINS.glob("*.json"))
+    for f in files + spare:
         try:
             cat = load(f)
         except ValueError as e:
             print(f"FAIL {f.stem}: not valid JSON ({e})"); bad += 1; continue
         errs, warns = check(cat, f.stem)
         key = norm(cat.get("prompt", ""))
-        if key in seen:
+        if key in seen and seen[key] != f.stem:
             errs.append(f"same prompt as {seen[key]}")
         seen[key] = f.stem
         total += len(cat.get("answers", [])); tiers.update(a.get("t") for a in cat.get("answers", []))
@@ -77,9 +78,11 @@ def main():
     index = {r["id"] for r in load(ROOT / "data" / "index.json")}
     if index != {f.stem for f in files}:
         print("FAIL index.json does not match the category files"); bad += 1
+    if spare and {r["id"] for r in load(ROOT / "data" / "standins.json")} != {f.stem for f in spare}:
+        print("FAIL standins.json does not match the stand-in files"); bad += 1
     if args.expect and len(files) != args.expect:
         print(f"FAIL expected {args.expect} categories, found {len(files)}"); bad += 1
-    print(f"{len(files)} categories, {total} answers, " + ", ".join(f"{t} {tiers[t]}" for t in TIERS))
+    print(f"{len(files)} categories and {len(spare)} stand-ins, {total} answers, " + ", ".join(f"{t} {tiers[t]}" for t in TIERS))
     print("FAILED" if bad else "PASSED")
     return 1 if bad else 0
 

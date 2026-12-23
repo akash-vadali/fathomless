@@ -1,0 +1,43 @@
+{
+ "id": "word-nato-phonetic-alphabet",
+ "subject": "Language",
+ "prompt": "Name a word in the NATO phonetic alphabet",
+ "rule": "Any of the 26.",
+ "source": "hand",
+ "rejects": [
+  "Able",
+  "Baker",
+  "Dog",
+  "Zebra",
+  "Sugar"
+ ],
+ "answers": [
+  {"a": "Alfa", "t": "plankton", "x": ["alpha"]},
+  {"a": "Bravo", "t": "plankton"},
+  {"a": "Charlie", "t": "plankton"},
+  {"a": "Delta", "t": "plankton"},
+  {"a": "Foxtrot", "t": "plankton"},
+  {"a": "Zulu", "t": "plankton"},
+  {"a": "Echo", "t": "plankton"},
+  {"a": "Whiskey sour", "t": "clever"},
+  {"a": "Romeo", "t": "schooler"},
+  {"a": "Juliett", "t": "schooler", "x": ["juliet"]},
+  {"a": "Tango", "t": "schooler"},
+  {"a": "Victor", "t": "schooler"},
+  {"a": "Whiskey", "t": "schooler", "x": ["whisky"]},
+  {"a": "Golf", "t": "schooler"},
+  {"a": "Hotel", "t": "schooler"},
+  {"a": "Oscar", "t": "schooler"},
+  {"a": "Mike", "t": "schooler"},
+  {"a": "Kilo", "t": "rare"},
+  {"a": "Sierra", "t": "rare"},
+  {"a": "X-ray", "t": "rare", "x": ["xray"]},
+  {"a": "India", "t": "rare"},
+  {"a": "November", "t": "rare"},
+  {"a": "Papa", "t": "rare"},
+  {"a": "Yankee", "t": "rare"},
+  {"a": "Lima", "t": "deep"},
+  {"a": "Uniform", "t": "deep"},
+  {"a": "Quebec", "t": "gem"}
+ ]
+}

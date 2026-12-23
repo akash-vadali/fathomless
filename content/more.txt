@@ -1,0 +1,288 @@
+# Stand-ins, written by hand. Each one is used only until tools/generate.py has made its own version.
+# Import with: python3 tools/import_text.py --standin content/more.txt
+
+== planet-dwarf-planet-moon | Science
+prompt: Name a planet, dwarf planet or moon
+rule: In our solar system.
+plankton: Earth; Mars; Jupiter; Saturn; Venus; Mercury; Neptune; Uranus; The Moon = moon, luna
+clever: Planet Hollywood; Planet Fitness
+schooler: Pluto; Titan; Europa; Io; Ganymede
+rare: Callisto; Enceladus; Triton; Ceres; Phobos; Deimos; Charon; Eris; Mimas; Titania; Oberon
+deep: Makemake; Haumea; Sedna; Miranda; Ariel; Umbriel; Rhea; Dione; Tethys; Hyperion; Phoebe; Nereid; Proteus; Amalthea; Himalia; Janus; Epimetheus; Pandora; Prometheus; Atlas; Pan; Daphnis; Puck; Larissa; Despina; Thalassa; Nix; Hydra; Styx; Kerberos; Dysnomia; Metis; Thebe; Orcus; Quaoar; Gonggong
+gem: Iapetus
+rejects: The Sun; Halley's Comet; Alpha Centauri; Krypton
+
+== constellation | Science
+prompt: Name a constellation
+rule: Any of the 88 official constellations.
+plankton: Orion; Leo; Gemini; Scorpius = scorpio; Taurus; Ursa Major = great bear; Aries; Libra; Aquarius
+clever: Consolation prize
+schooler: Ursa Minor = little bear, little dipper; Pisces; Virgo; Sagittarius; Capricornus = capricorn; Cancer; Cassiopeia; Pegasus; Andromeda; Draco; Crux = southern cross
+rare: Cygnus; Perseus; Lyra; Hydra; Hercules; Aquila; Canis Major; Phoenix; Centaurus; Cepheus; Canis Minor; Delphinus
+deep: Auriga; Boötes; Corvus; Crater; Lupus; Lepus; Lynx; Eridanus; Cetus; Ophiuchus; Serpens; Monoceros; Triangulum; Corona Borealis; Corona Australis; Coma Berenices; Canes Venatici; Camelopardalis; Vulpecula; Sagitta; Scutum; Equuleus; Lacerta; Leo Minor; Sextans; Antlia; Apus; Ara; Caelum; Carina; Chamaeleon; Circinus; Columba; Dorado; Fornax; Grus; Horologium; Hydrus; Indus; Mensa; Microscopium; Musca; Norma; Octans; Pavo; Pictor; Piscis Austrinus; Puppis; Pyxis; Reticulum; Sculptor; Telescopium; Triangulum Australe; Tucana; Vela
+gem: Volans
+rejects: Big Dipper; Orion's Belt; Polaris; The Plough
+
+== us-state | Geography
+prompt: Name a US state
+rule: Any of the 50 states.
+plankton: California; Texas; Florida; New York; Alaska; Hawaii; Nevada
+clever: State of confusion; State of denial
+schooler: Colorado; Arizona; Georgia; Illinois; Ohio; Massachusetts; Washington; Virginia; Michigan; New Jersey; Pennsylvania; Tennessee; Louisiana; North Carolina; Utah; Oregon
+rare: South Carolina; Alabama; Kentucky; Minnesota; Wisconsin; Indiana; Missouri; Mississippi; Montana; Kansas; Oklahoma; Maine; Maryland; New Mexico; Iowa; Connecticut
+deep: Arkansas; Idaho; Nebraska; New Hampshire; Vermont; Rhode Island; West Virginia; North Dakota; South Dakota; Wyoming
+gem: Delaware
+rejects: Puerto Rico; Washington DC; Guam; Chicago
+
+== us-state-capital | Geography
+prompt: Name a US state capital
+rule: Any of the 50 state capitals.
+plankton: Boston; Austin; Sacramento; Denver; Atlanta; Phoenix; Honolulu
+clever: Capital letters; D
+schooler: Nashville; Salt Lake City; Albany; Columbus; Indianapolis; Richmond; Santa Fe; Oklahoma City; Little Rock; Juneau
+rare: Tallahassee; Raleigh; Baton Rouge; Lansing; Madison; Springfield; Des Moines; Hartford; Annapolis; Providence; Trenton; Harrisburg; Boise; Topeka; Salem; Concord; Lincoln
+deep: Montgomery; Dover; Frankfort; Augusta; Saint Paul; Jackson; Jefferson City; Helena; Carson City; Bismarck; Columbia; Olympia; Charleston; Cheyenne; Pierre
+gem: Montpelier
+rejects: New York City; Chicago; Los Angeles; Las Vegas; Miami
+
+== country-europe | Geography
+prompt: Name a country in Europe
+rule: UN members and Vatican City with land in Europe.
+plankton: France; Germany; Italy; Spain; United Kingdom = uk, england, great britain, britain; Greece; Portugal; Netherlands = holland
+clever: Ruritania; Latveria; The land of nod
+schooler: Ireland; Switzerland; Sweden; Norway; Poland; Belgium; Austria; Denmark; Finland; Russia; Ukraine; Turkey = turkiye; Iceland; Croatia
+rare: Hungary; Czechia = czech republic; Romania; Bulgaria; Serbia; Slovakia; Slovenia; Albania; Malta; Cyprus; Lithuania; Latvia; Estonia; Luxembourg; Vatican City = vatican
+deep: Bosnia and Herzegovina = bosnia; Montenegro; North Macedonia = macedonia; Moldova; Belarus; Andorra; Monaco; San Marino; Kazakhstan; Georgia; Azerbaijan; Armenia
+gem: Liechtenstein
+rejects: Greenland; Morocco; Israel; Yugoslavia; Transylvania; Gibraltar
+
+== country-asia | Geography
+prompt: Name a country in Asia
+rule: UN members with land in Asia.
+plankton: China; Japan; India; Thailand; South Korea = korea; Vietnam; Indonesia; Philippines
+clever: Agrabah
+schooler: Malaysia; Singapore; Pakistan; North Korea; Russia; Iran; Iraq; Saudi Arabia; Turkey = turkiye; Afghanistan; Israel; Bangladesh; Nepal
+rare: Sri Lanka; Cambodia; Mongolia; Myanmar = burma; Laos; Jordan; Lebanon; Syria; Yemen; Kuwait; Qatar; United Arab Emirates = uae, emirates; Oman; Kazakhstan; Bahrain; Maldives
+deep: Uzbekistan; Kyrgyzstan; Tajikistan; Turkmenistan; Brunei; Timor-Leste = east timor; Azerbaijan; Armenia; Georgia; Cyprus; Egypt
+gem: Bhutan
+rejects: Hong Kong; Taiwan; Tibet; Papua New Guinea; Bali; Dubai
+
+== capital-city | Geography
+prompt: Name a capital city
+rule: The capital of any UN member state.
+plankton: London; Paris; Washington DC = washington; Rome; Madrid; Tokyo; Berlin; Beijing
+clever: Capital F; Das Kapital
+schooler: Moscow; Dublin; Athens; Lisbon; Amsterdam; Ottawa; Canberra; Cairo; Vienna; Brussels; Stockholm; Oslo; Copenhagen; Seoul; Bangkok; New Delhi = delhi; Mexico City; Buenos Aires
+rare: Helsinki; Warsaw; Prague; Budapest; Reykjavik; Bern; Nairobi; Havana; Lima; Santiago; Bogotá; Caracas; Kyiv = kiev; Bucharest; Sofia; Belgrade; Zagreb; Tehran; Baghdad; Riyadh; Jakarta; Manila; Hanoi; Wellington; Brasília; Islamabad; Kabul
+deep: Tallinn; Riga; Vilnius; Minsk; Chisinau; Ljubljana; Bratislava; Sarajevo; Skopje; Tirana; Podgorica; Valletta; Nicosia; Luxembourg; Vaduz; Andorra la Vella; Tbilisi; Yerevan; Baku; Tashkent; Bishkek; Dushanbe; Ashgabat; Astana; Ulaanbaatar = ulan bator; Kathmandu; Dhaka; Vientiane; Phnom Penh; Naypyidaw; Malé; Muscat; Doha; Manama; Amman; Beirut; Damascus; Tunis; Algiers; Rabat; Tripoli; Khartoum; Addis Ababa; Kampala; Kigali; Lusaka; Harare; Windhoek; Gaborone; Maputo; Antananarivo; Luanda; Kinshasa; Brazzaville; Libreville; Yaoundé; Abuja; Accra; Lomé; Bamako; Dakar; Freetown; Monrovia; Conakry; Nouakchott; Asmara; Djibouti; Mogadishu; Port Louis; Quito; Montevideo; Asunción; Georgetown; Paramaribo; Managua; Tegucigalpa; San Salvador; Guatemala City; Belmopan; Port-au-Prince; Santo Domingo; Kingston; Bridgetown; Castries; Suva; Apia; Port Moresby; Honiara; Port Vila; Funafuti; Bandar Seri Begawan
+gem: Ouagadougou
+rejects: Sydney; Istanbul; Toronto; New York; Rio de Janeiro; Auckland; Zurich; Dubai
+
+== greek-alphabet-letter | Language
+prompt: Name a letter of the Greek alphabet
+rule: Any of the 24.
+plankton: Alpha; Beta; Gamma; Delta; Omega; Pi
+clever: Alphabet soup
+schooler: Sigma; Theta; Epsilon; Lambda; Zeta
+rare: Kappa; Phi; Omicron; Eta; Iota; Chi; Psi; Rho; Tau
+deep: Mu; Nu; Upsilon
+gem: Xi
+rejects: Aleph; Bravo; Echo; Digamma
+
+== nato-alphabet | Language
+prompt: Name a word in the NATO phonetic alphabet
+rule: Any of the 26.
+plankton: Alfa = alpha; Bravo; Charlie; Delta; Foxtrot; Zulu; Echo
+clever: Whiskey sour
+schooler: Romeo; Juliett = juliet; Tango; Victor; Whiskey = whisky; Golf; Hotel; Oscar; Mike
+rare: Kilo; Sierra; X-ray = xray; India; November; Papa; Yankee
+deep: Lima; Uniform
+gem: Quebec
+rejects: Able; Baker; Dog; Zebra; Sugar
+
+== us-president | History
+prompt: Name a US president
+rule: Anyone who has held the office.
+plankton: George Washington = washington; Abraham Lincoln = lincoln; Barack Obama = obama; Donald Trump = trump; Joe Biden = biden; John F. Kennedy = kennedy, jfk; Bill Clinton = clinton; George W. Bush = bush, dubya
+clever: Frank Underwood; Josiah Bartlet = jed bartlet; Selina Meyer
+schooler: Thomas Jefferson = jefferson; Ronald Reagan = reagan; Richard Nixon = nixon; Franklin D. Roosevelt = fdr, franklin roosevelt, roosevelt; Theodore Roosevelt = teddy roosevelt; George H. W. Bush; Jimmy Carter = carter; John Adams = adams; Andrew Jackson = jackson; Dwight D. Eisenhower = eisenhower
+rare: Ulysses S. Grant = grant; Harry S. Truman = truman; Lyndon B. Johnson = lbj, lyndon johnson; Gerald Ford = ford; Woodrow Wilson = wilson; James Madison = madison; Herbert Hoover = hoover; John Quincy Adams; William Howard Taft = taft; James Monroe = monroe; Calvin Coolidge = coolidge
+deep: Andrew Johnson; Grover Cleveland = cleveland; Martin Van Buren = van buren; William Henry Harrison; John Tyler = tyler; James K. Polk = polk; Zachary Taylor; Franklin Pierce; James Buchanan = buchanan; Rutherford B. Hayes = hayes; James A. Garfield = garfield; Chester A. Arthur = chester arthur; Benjamin Harrison; William McKinley = mckinley; Warren G. Harding = harding
+gem: Millard Fillmore = fillmore
+rejects: Benjamin Franklin; Alexander Hamilton; Hillary Clinton; Al Gore; Jefferson Davis
+
+== king-queen-england-britain | History
+prompt: Name a king or queen of England or Britain
+rule: Any monarch, with or without the number.
+plankton: Elizabeth II = queen elizabeth, elizabeth; Charles III = king charles, charles; Henry VIII = henry; Victoria = queen victoria; Elizabeth I; George VI = george
+clever: Burger King; Freddie Mercury; Dancing Queen
+schooler: William the Conqueror = william i, william; Richard the Lionheart = richard i, richard; George III; Mary I = bloody mary, mary; Edward VIII = edward; Richard III; King John = john; James I = james; Charles I
+rare: Charles II; Henry V; Alfred the Great = alfred; George IV; George V; Edward VII; Anne = queen anne; William III = william of orange; Henry VII; Edward the Confessor; Harold Godwinson = harold, harold ii; Mary II; James II; Edward VI; Henry II
+deep: Lady Jane Grey = jane grey; George I; George II; William IV; William II = william rufus; Henry I; Stephen; Henry III; Edward I = longshanks; Edward II; Edward III; Richard II; Henry IV; Henry VI; Edward IV; Edward V; Cnut = canute; Harold Harefoot; Harthacnut; Athelstan; Edmund Ironside; Edward the Elder; Edgar the Peaceful = edgar; Sweyn Forkbeard; Eadwig
+gem: Aethelred the Unready = ethelred the unready, ethelred
+rejects: Oliver Cromwell; Prince Philip; Mary Queen of Scots; Boudica; King Arthur; Macbeth
+
+== pixar-film | Film
+prompt: Name a Pixar film
+rule: Feature films made by Pixar.
+plankton: Toy Story; Finding Nemo; Up; Cars; The Incredibles; Monsters, Inc.; Inside Out; Ratatouille; WALL-E = walle
+clever: The Lamp; Pixar It Didn't Happen
+schooler: Toy Story 2; Toy Story 3; A Bug's Life; Coco; Brave; Finding Dory; Toy Story 4; Incredibles 2
+rare: Soul; Onward; Luca; Turning Red; Cars 2; Monsters University; Inside Out 2; Lightyear; Elemental
+deep: Cars 3; Elio
+gem: The Good Dinosaur
+rejects: Shrek; Frozen; Ice Age; Antz; Moana; Zootopia
+
+== disney-animated-film | Film
+prompt: Name a Disney animated film
+rule: Feature films from Walt Disney Animation Studios.
+plankton: The Lion King; Frozen; Aladdin; Beauty and the Beast; The Little Mermaid; Cinderella; Snow White and the Seven Dwarfs = snow white; Moana; Bambi
+clever: Disney on Ice
+schooler: Pinocchio; Dumbo; Peter Pan; The Jungle Book; Mulan; Tangled; Sleeping Beauty; Alice in Wonderland; Zootopia = zootropolis; Lilo & Stitch; Pocahontas; Hercules; Encanto; Tarzan; 101 Dalmatians = one hundred and one dalmatians; Frozen II = frozen 2; Big Hero 6
+rare: The Princess and the Frog; Wreck-It Ralph; Lady and the Tramp; The Aristocats; Robin Hood; The Hunchback of Notre Dame; The Emperor's New Groove; Fantasia; The Sword in the Stone; The Fox and the Hound; Bolt; Raya and the Last Dragon; Moana 2; Zootopia 2
+deep: Atlantis: The Lost Empire = atlantis; Treasure Planet; Brother Bear; Home on the Range; Chicken Little; Meet the Robinsons; Oliver & Company; The Great Mouse Detective = basil the great mouse detective; The Rescuers; The Rescuers Down Under; Strange World; Wish; Saludos Amigos; The Three Caballeros; Make Mine Music; Fun and Fancy Free; Melody Time; The Adventures of Ichabod and Mr. Toad; Winnie the Pooh; The Many Adventures of Winnie the Pooh; Fantasia 2000; Ralph Breaks the Internet; Dinosaur
+gem: The Black Cauldron
+rejects: Toy Story; Shrek; Anastasia; Enchanted; Mary Poppins; Finding Nemo
+
+== james-bond-film | Film
+prompt: Name a James Bond film
+rule: Official films and the two unofficial ones.
+plankton: Skyfall; Casino Royale; Goldfinger; GoldenEye; Spectre; No Time to Die; Dr. No = doctor no
+clever: Premium Bonds; Austin Powers
+schooler: Live and Let Die; Quantum of Solace; Moonraker; Diamonds Are Forever; Die Another Day; From Russia with Love; The Spy Who Loved Me
+rare: You Only Live Twice; Thunderball; Octopussy; The Man with the Golden Gun; For Your Eyes Only; Tomorrow Never Dies; The World Is Not Enough; On Her Majesty's Secret Service; A View to a Kill
+deep: The Living Daylights; Licence to Kill = license to kill
+gem: Never Say Never Again
+rejects: Mission Impossible; Kingsman; Johnny English; The Bourne Identity
+
+== shape | Mathematics
+prompt: Name a shape
+rule: Any two- or three-dimensional geometric shape.
+plankton: Circle; Square; Triangle; Rectangle; Star; Oval; Heart; Diamond
+clever: In good shape; Ship shape; Pear-shaped; Shape of You
+schooler: Hexagon; Pentagon; Octagon; Cube; Sphere; Cylinder; Cone; Pyramid; Trapezoid = trapezium; Parallelogram; Rhombus; Ellipse; Crescent; Cross; Semicircle
+rare: Heptagon = septagon; Decagon; Nonagon; Prism = triangular prism; Kite; Dodecagon; Cuboid = rectangular prism; Hemisphere; Tetrahedron; Quadrilateral; Polygon; Spiral; Teardrop; Dodecahedron; Octahedron; Torus = donut, doughnut; Helix; Arrow
+deep: Icosahedron; Hendecagon = undecagon; Icosagon; Rhomboid; Tesseract = hypercube; Frustum; Annulus; Sector; Parabola; Hyperbola; Ovoid; Chevron; Arbelos; Lune; Reuleaux triangle; Squircle; Pentagram; Hexagram = star of david; Möbius strip; Klein bottle; Ellipsoid; Parallelepiped; Antiprism; Cuboctahedron; Icosidodecahedron; Rhombic dodecahedron; Truncated icosahedron; Trefoil; Quatrefoil; Astroid; Cardioid; Nephroid; Lemniscate; Myriagon; Chiliagon; Enneadecagon; Hexadecagon; Tridecagon; Vesica piscis; Stadium; Salinon; Deltoid; Apeirogon; Gömböc; Oloid
+gem: Rhombicosidodecahedron
+rejects: Line; Point; Angle; Colour
+
+== prime-number-under-500 | Mathematics
+prompt: Name a prime number under 500
+rule: Whole numbers divisible only by one and themselves.
+plankton: 2 = two; 3 = three; 5 = five; 7 = seven; 11 = eleven; 13 = thirteen; 17 = seventeen
+clever: Optimus Prime; Amazon Prime; Prime minister
+schooler: 19 = nineteen; 23; 29; 31; 37; 41; 43; 47; 53; 59; 61; 67; 71; 73; 79; 83; 89; 97
+rare: 101; 103; 107; 109; 113; 127; 131; 137; 139; 149; 151; 157; 163; 167; 173; 179; 181; 191; 193; 197; 199
+deep: 211; 223; 227; 229; 233; 239; 241; 251; 257; 263; 269; 271; 277; 281; 283; 293; 307; 311; 313; 317; 331; 337; 347; 349; 353; 359; 367; 373; 379; 383; 389; 397; 401; 409; 419; 421; 431; 433; 439; 443; 449; 457; 461; 463; 467; 479; 487; 491
+gem: 499
+rejects: 1; 9; 51; 57; 87; 91; 119; 133; 143; 187; 221; 247; 299; 323; 391; 0; 4; 6
+
+== card-game | Games and toys
+prompt: Name a card game
+rule: Games played with standard or special cards.
+plankton: Poker; Blackjack = 21, pontoon; Uno; Go Fish; Solitaire = klondike, patience; Snap; War; Rummy
+clever: Credit card roulette; House of cards; Get out of jail free
+schooler: Bridge; Hearts; Spades; Old Maid; Gin Rummy; Crazy Eights; Cheat = i doubt it; Texas Hold'em = texas hold em; Pokémon Trading Card Game = pokemon, pokemon tcg; Magic: The Gathering = magic, mtg; Yu-Gi-Oh! = yugioh; Baccarat; Exploding Kittens; Cards Against Humanity; Beggar My Neighbour
+rare: Euchre; Canasta; Cribbage; Whist; Pinochle; Slapjack; Spoons; Speed; President = scum; Skip-Bo; Phase 10; FreeCell; Spider Solitaire = spider; Top Trumps; Omaha; Egyptian Rat Screw = ersb, egyptian ratscrew; Rook; Snip Snap Snorem; Happy Families; Dobble = spot it; Love Letter; Gwent; Hearthstone; Set
+deep: Piquet; Bezique; Skat; Belote; Tarot = tarock; Écarté; Faro; Durak; Scopa; Briscola; Tressette; Tute; Mus; Klaverjas; Jass; Schafkopf; Doppelkopf; Sheepshead; Oh Hell; Contract Bridge; Hanafuda = koi-koi; Tichu; Big Two; Pai Gow Poker; Teen Patti; Tien Len; Pitch; Five Hundred; Napoleon = nap; Brag; Newmarket; Racing Demon = nerts, nertz; Pyramid; Golf; Yukon; Canfield; Switch; Mao; Dominion; Hanabi; The Crew; Lost Cities; Race for the Galaxy; Wizard; Red Dog; Cassino; Pasur; Bourré; Ombre; Quadrille; Panguingue; Loo; Karuta; Conquian; Tonk; Kemps
+gem: Calabresella = terziglio
+rejects: Monopoly; Chess; Dominoes; Mahjong; Yahtzee
+
+== board-game | Games and toys
+prompt: Name a board game
+rule: Any published or traditional board game.
+plankton: Monopoly; Chess; Checkers = draughts; Scrabble; Clue = cluedo; Risk; Snakes and Ladders = chutes and ladders; The Game of Life = life, game of life
+clever: Bored games; Surfboard
+schooler: Catan = settlers of catan; Candy Land; Battleship = battleships; Trivial Pursuit; Sorry! = sorry; Connect Four = connect 4; Operation; Backgammon; Trouble = frustration; Ludo; Mouse Trap; Guess Who?; Pictionary; Go; Ticket to Ride; Othello = reversi
+rare: Stratego; Carcassonne; Pandemic; Parcheesi; Chinese Checkers; Mancala; Betrayal at House on the Hill; Axis & Allies; Codenames; Dixit; Hungry Hungry Hippos; Cranium; Boggle; Rummikub; Wingspan; Azul; Splendor; Blokus; Diplomacy; Terraforming Mars; Gloomhaven; Mahjong; Dominion; Scotland Yard; Ghost Castle; Balderdash; Taboo; Labyrinth
+deep: Agricola; Puerto Rico; Power Grid; Twilight Struggle; Twilight Imperium; Scythe; Root; Everdell; Brass: Birmingham = brass; Hive; Tikal; El Grande; Ra; Tigris & Euphrates; Acquire; Kingdomino; Castles of Burgundy; Concordia; Great Western Trail; Spirit Island; Arkham Horror; Mansions of Madness; Eldritch Horror; Small World; King of Tokyo; Santorini; Photosynthesis; Patchwork; Cascadia; Calico; Quoridor; Quarto; Senet; Nine Men's Morris; Hnefatafl; Shogi; Xiangqi; Fox and Geese; Pente; Sequence; Talisman; Camel Up; Forbidden Island; Lords of Waterdeep; Dead of Winter; Cosmic Encounter; Hex; Halma; Pachisi; Tsuro; 7 Wonders; Ark Nova; Dune: Imperium; Tapestry; Viticulture; Carrom; Alhambra; Istanbul; HeroQuest
+gem: The Royal Game of Ur = royal game of ur, game of ur
+rejects: Uno; Poker; Dungeons & Dragons; Solitaire; Jenga; Minecraft
+
+== colour | Art and design
+prompt: Name a colour
+rule: Any named colour.
+plankton: Red; Blue; Green; Yellow; Orange; Purple; Black; White; Pink
+clever: Colour me surprised; Invisible; Plaid
+schooler: Brown; Grey = gray; Gold; Silver; Turquoise; Violet; Indigo; Maroon; Navy = navy blue; Beige; Teal; Cream; Lavender; Lilac; Magenta; Cyan; Tan; Burgundy
+rare: Crimson; Scarlet; Coral; Peach; Olive; Mustard; Aqua; Khaki; Ivory; Mauve; Lime; Fuchsia; Salmon; Bronze; Amber; Charcoal; Mint; Plum; Emerald; Ruby; Sapphire; Taupe; Rust; Terracotta; Periwinkle; Ochre; Vermilion; Cerulean; Chartreuse; Ultramarine; Cobalt; Sienna; Umber; Azure
+deep: Puce; Sepia; Ecru; Cerise; Heliotrope; Celadon; Viridian; Carmine; Alizarin; Gamboge; Fulvous; Glaucous; Wenge; Vantablack; Malachite; Russet; Titian; Verdigris; Eggplant = aubergine; Amaranth; Bistre; Burnt sienna; Burnt umber; Raw umber; Buff; Fallow; Cinnabar; Isabelline; Mikado yellow; Falu red; Oxblood; Eau de nil; Feldgrau; Fawn; Jonquil; Sinopia; Tyrian purple; Prussian blue; International orange; Zaffre; Razzmatazz; Mahogany; Sangria; Wisteria; Thistle; Orchid; Sarcoline; Coquelicot; Smaragdine; Damask; Byzantium; Xanadu; Citron; Celeste
+gem: Caput mortuum
+rejects: Rainbow; Tartan; Shiny; Transparent
+
+== language-programming | Computing
+prompt: Name a programming language
+rule: Any real programming language.
+plankton: Python; Java; JavaScript = js; C++ = cpp; C; C# = csharp; PHP; Ruby
+clever: Parseltongue; Body language; Coffee
+schooler: Swift; Go = golang; Rust; TypeScript; SQL; Kotlin; R; Visual Basic = vb, basic; Scratch; Perl; MATLAB; Assembly = assembly language, assembler; Pascal; COBOL; Fortran
+rare: Lua; Haskell; Scala; Dart; Objective-C = objective c; Julia; Lisp = common lisp; Bash = shell; Groovy; Erlang; Elixir; Clojure; Prolog; Ada; Smalltalk; PowerShell; Scheme; Delphi = object pascal; Logo; ActionScript; CoffeeScript
+deep: OCaml; F# = fsharp; Zig; Nim; Crystal; D; Racket; Tcl; Forth; ALGOL; APL; J; K; PL/I; Eiffel; Modula-2; Oberon; Simula; ABAP; Apex; Solidity; VHDL; Verilog; Elm; PureScript; Idris; Agda; Coq = rocq; Lean; Haxe; Vala; Io; Factor; Rexx; AWK; Sed; PostScript; SNOBOL; Icon; BCPL; B; Self; Dylan; Mercury; Curry; Raku; Hack; Ballerina; Gleam; Mojo; Odin; V; Red; REBOL; Chapel; SAS; AutoHotkey; GDScript; Whitespace; Befunge; LOLCODE; Malbolge; INTERCAL; Piet; Ook!; Shakespeare Programming Language
+gem: Brainfuck = brainf*ck, brainf
+rejects: HTML; CSS; Windows; React; Excel; Photoshop
+
+== video-game-console | Computing
+prompt: Name a video game console
+rule: Home or handheld, past or present.
+plankton: PlayStation = ps1, psone, playstation 1; Xbox; Nintendo Switch = switch; Wii = nintendo wii; PlayStation 5 = ps5; Nintendo 64 = n64; Game Boy = gameboy; Xbox 360
+clever: Console table; Consolation prize
+schooler: PlayStation 2 = ps2; PlayStation 3 = ps3; PlayStation 4 = ps4; Xbox One; GameCube = nintendo gamecube; Nintendo DS = ds; Nintendo Entertainment System = nes; Super Nintendo = snes, super nintendo entertainment system; Sega Genesis = genesis, mega drive, sega mega drive; Dreamcast = sega dreamcast; Steam Deck; Atari 2600 = atari; Nintendo Switch 2 = switch 2
+rare: Game Boy Advance = gba; Game Boy Color; PSP = playstation portable; PS Vita = playstation vita, vita; Nintendo 3DS = 3ds; Wii U; Xbox Series X; Xbox Series S; Sega Saturn = saturn; Master System = sega master system; Game Gear = sega game gear; ColecoVision; Intellivision; Atari Jaguar = jaguar; Neo Geo; Virtual Boy; Ouya; N-Gage = nokia ngage
+deep: Magnavox Odyssey = odyssey; Magnavox Odyssey 2; TurboGrafx-16 = pc engine, turbografx; 3DO; CD-i = philips cdi, philips cd-i; Atari Lynx = lynx; Atari 5200; Atari 7800; Vectrex; WonderSwan; Neo Geo Pocket; Sega CD = mega cd; Sega 32X = 32x; Fairchild Channel F = channel f; Bally Astrocade; Amiga CD32; Apple Pippin = pippin; Pokémon Mini; Gizmondo; Tapwave Zodiac; Zeebo; Playdate; Evercade; Famicom; Leapster; Game.com = tiger game.com; Supervision; Nomad = sega nomad; SG-1000; PC-FX; FM Towns Marty; RCA Studio II; Arcadia 2001; Color TV-Game; Intellivision Amico; Nvidia Shield; Google Stadia = stadia
+gem: Casio Loopy
+rejects: Commodore 64; iPhone; Tetris; Gameloft; ZX Spectrum
+
+== periodic-gas | Science
+prompt: Name a gas
+rule: Any substance that is a gas at room temperature.
+plankton: Oxygen; Hydrogen; Helium; Carbon dioxide = co2; Nitrogen; Methane = natural gas; Neon
+clever: Hot air; Petrol = gasoline, gas; Fart; Jumpin' Jack Flash
+schooler: Carbon monoxide; Argon; Chlorine; Ozone; Propane; Butane; Ammonia; Air; Laughing gas = nitrous oxide; Tear gas
+rare: Krypton; Xenon; Radon; Fluorine; Sulfur dioxide = sulphur dioxide; Hydrogen sulfide = hydrogen sulphide; Ethane; Ethylene = ethene; Acetylene = ethyne; Nitrogen dioxide; Freon; Mustard gas; Hydrogen chloride
+deep: Phosgene; Phosphine; Arsine; Silane; Sulfur hexafluoride = sulphur hexafluoride; Nitric oxide; Propylene = propene; Formaldehyde; Chloromethane; Bromomethane; Cyanogen; Diborane; Germane; Boron trifluoride; Hydrogen bromide; Hydrogen iodide; Carbon tetrafluoride; Dimethyl ether; Vinyl chloride; Ethylene oxide; Deuterium; Tritium; Dichlorine monoxide; Chlorine dioxide; Nitrogen trifluoride; Tungsten hexafluoride; Carbonyl sulfide; Syngas; Coal gas = town gas; Biogas; Halon; Butadiene; Isobutane; Cyclopropane; Ketene
+gem: Stibine
+rejects: Water; Steam engine; Iron; Bromine; Mercury; Alcohol
+
+== taylor-swift-song | Music
+prompt: Name a song by Taylor Swift
+rule: Songs she officially released.
+plankton: Shake It Off; Blank Space; Love Story; Anti-Hero; Cruel Summer; You Belong with Me; Bad Blood; We Are Never Ever Getting Back Together
+clever: Swiftly does it
+schooler: All Too Well; Cardigan; I Knew You Were Trouble; 22; Style; Look What You Made Me Do; Lover; You Need to Calm Down; Karma; Fearless; Fortnight; August; Willow; Wildest Dreams; Delicate; Mean; Me!; The Fate of Ophelia
+rare: Enchanted; Betty; Exile; Tim McGraw; Our Song; Teardrops on My Guitar; Fifteen; Back to December; Mine; Red; Begin Again; Ready for It?; Gorgeous; End Game; The Man; Bejeweled; Lavender Haze; Champagne Problems; Marjorie; Getaway Car; Long Live; Out of the Woods; New Romantics; Clean; Mastermind; Maroon; Vigilante Shit; Is It Over Now?; Paper Rings; Cornelia Street; Dear John; Sparks Fly; White Horse; Opalite; Elizabeth Taylor
+deep: Picture to Burn; Should've Said No; Cold as You; The Outside; Tied Together with a Smile; Stay Beautiful; Mary's Song; Hey Stephen; Breathe; Tell Me Why; You're Not Sorry; The Way I Loved You; Forever & Always; The Best Day; Change; Speak Now; The Story of Us; Never Grow Up; Better than Revenge; Innocent; Haunted; Last Kiss; State of Grace; Treacherous; I Almost Do; Stay Stay Stay; The Last Time; Holy Ground; Sad Beautiful Tragic; The Lucky One; Everything Has Changed; Starlight; Welcome to New York; All You Had to Do Was Stay; I Wish You Would; How You Get the Girl; This Love; I Know Places; Wonderland; You Are in Love; I Did Something Bad; Don't Blame Me; So It Goes...; King of My Heart; Dancing with Our Hands Tied; Dress; This Is Why We Can't Have Nice Things; Call It What You Want; New Year's Day; I Forgot That You Existed; The Archer; I Think He Knows; Miss Americana & the Heartbreak Prince; Death by a Thousand Cuts; London Boy; Soon You'll Get Better; False God; Afterglow; It's Nice to Have a Friend; Daylight; The 1; The Last Great American Dynasty; My Tears Ricochet; Mirrorball; Seven; This Is Me Trying; Illicit Affairs; Invisible String; Mad Woman; Epiphany; Peace; Hoax; The Lakes; Gold Rush; 'Tis the Damn Season; Tolerate It; No Body, No Crime; Happiness; Dorothea; Coney Island; Ivy; Cowboy like Me; Long Story Short; Closure; Evermore; Snow on the Beach; You're on Your Own, Kid; Midnight Rain; Question...?; Labyrinth; Sweet Nothing; Down Bad; So Long, London; But Daddy I Love Him; Florida!!!; Who's Afraid of Little Old Me?; I Can Do It with a Broken Heart; Guilty as Sin?; Clara Bow; The Black Dog; Safe & Sound; Ronan; Carolina; Father Figure; Wood; Christmas Tree Farm
+gem: Right Where You Left Me
+rejects: Roar; Drivers License; Royals; Firework; Halo
+
+== beatles-song | Music
+prompt: Name a song by The Beatles
+rule: Songs they officially released.
+plankton: Hey Jude; Let It Be; Yesterday; Here Comes the Sun; Come Together; Yellow Submarine; Help!; Twist and Shout
+clever: Beetlejuice; La Cucaracha
+schooler: I Want to Hold Your Hand; She Loves You; All You Need Is Love; A Hard Day's Night; Eleanor Rigby; Lucy in the Sky with Diamonds; Penny Lane; Strawberry Fields Forever; Blackbird; Love Me Do; Can't Buy Me Love; Ob-La-Di, Ob-La-Da; While My Guitar Gently Weeps; Something; Paperback Writer; Ticket to Ride; Get Back; In My Life; With a Little Help from My Friends; Norwegian Wood
+rare: I Am the Walrus; A Day in the Life; The Long and Winding Road; Day Tripper; We Can Work It Out; Michelle; Nowhere Man; Octopus's Garden; Eight Days a Week; Please Please Me; I Saw Her Standing There; Helter Skelter; Back in the U.S.S.R. = back in the ussr; When I'm Sixty-Four = when im 64; Drive My Car; Across the Universe; Lady Madonna; Hello, Goodbye; Magical Mystery Tour; From Me to You; I Feel Fine; Revolution; All My Loving; Maxwell's Silver Hammer; Sgt. Pepper's Lonely Hearts Club Band = sergeant peppers lonely hearts club band; Tomorrow Never Knows; You've Got to Hide Your Love Away; Now and Then; Got to Get You into My Life; Golden Slumbers; I Want You = shes so heavy; And I Love Her; Dear Prudence; Oh! Darling; Free as a Bird
+deep: Rocky Raccoon; Taxman; The Fool on the Hill; Julia; Happiness Is a Warm Gun; Good Day Sunshine; Here, There and Everywhere; For No One; She Said She Said; Doctor Robert; I'm Only Sleeping; Love You To; And Your Bird Can Sing; I Want to Tell You; Getting Better; Fixing a Hole; She's Leaving Home; Being for the Benefit of Mr. Kite!; Within You Without You; Lovely Rita; Good Morning Good Morning; Blue Jay Way; Your Mother Should Know; Flying; Baby, You're a Rich Man; Glass Onion; Wild Honey Pie; The Continuing Story of Bungalow Bill; Martha My Dear; I'm So Tired; Piggies; Don't Pass Me By; Why Don't We Do It in the Road?; I Will; Birthday; Yer Blues; Mother Nature's Son; Everybody's Got Something to Hide Except Me and My Monkey; Sexy Sadie; Long, Long, Long; Honey Pie; Savoy Truffle; Cry Baby Cry; Revolution 9; Good Night; Because; You Never Give Me Your Money; Sun King; Mean Mr. Mustard; Polythene Pam; She Came In Through the Bathroom Window; Carry That Weight; The End; Her Majesty; Two of Us; Dig a Pony; I Me Mine; Dig It; Maggie Mae; I've Got a Feeling; One After 909; For You Blue; Don't Let Me Down; The Ballad of John and Yoko; Old Brown Shoe; The Inner Light; Rain; Misery; Anna; Chains; Boys; Ask Me Why; P.S. I Love You; Baby It's You; Do You Want to Know a Secret; A Taste of Honey; There's a Place; It Won't Be Long; All I've Got to Do; Don't Bother Me; Little Child; Till There Was You; Hold Me Tight; I Wanna Be Your Man; Not a Second Time; Money; I Should Have Known Better; If I Fell; Tell Me Why; Any Time at All; Things We Said Today; You Can't Do That; I'll Be Back; No Reply; I'm a Loser; Baby's in Black; I'll Follow the Sun; Every Little Thing; Yes It Is; The Night Before; I Need You; Another Girl; You're Going to Lose That Girl; It's Only Love; I've Just Seen a Face; Act Naturally; Think for Yourself; The Word; What Goes On; Girl; I'm Looking Through You; Wait; If I Needed Someone; Run for Your Life; Hey Bulldog; It's All Too Much; Only a Northern Song; All Together Now; Real Love; This Boy; Thank You Girl
+gem: You Know My Name = you know my name look up the number
+rejects: Imagine; Satisfaction; Live and Let Die; My Sweet Lord; Wonderwall; Daydream Believer
+
+== harry-potter-character | Film
+prompt: Name a Harry Potter character
+rule: From the books or films.
+plankton: Harry Potter = harry; Ron Weasley = ron; Hermione Granger = hermione; Albus Dumbledore = dumbledore; Lord Voldemort = voldemort, tom riddle; Severus Snape = snape; Rubeus Hagrid = hagrid; Draco Malfoy = draco, malfoy
+clever: He Who Must Not Be Named; Daniel Radcliffe; Harry Styles
+schooler: Dobby; Sirius Black = sirius; Ginny Weasley = ginny; Neville Longbottom = neville; Luna Lovegood = luna; Minerva McGonagall = mcgonagall; Bellatrix Lestrange = bellatrix; Remus Lupin = lupin; Fred Weasley = fred; George Weasley = george; Hedwig; Dolores Umbridge = umbridge; Lucius Malfoy = lucius; Cedric Diggory = cedric; Moaning Myrtle = myrtle; Dudley Dursley = dudley; Vernon Dursley = uncle vernon
+rare: Mad-Eye Moody = alastor moody, moody; Nymphadora Tonks = tonks; Cho Chang = cho; Molly Weasley; Arthur Weasley; Percy Weasley = percy; Bill Weasley; Charlie Weasley; Petunia Dursley = aunt petunia; Gilderoy Lockhart = lockhart; Peter Pettigrew = wormtail, scabbers; Argus Filch = filch; Mrs Norris; Buckbeak; Fawkes; Crabbe = vincent crabbe; Goyle = gregory goyle; Seamus Finnigan = seamus; Dean Thomas; Lavender Brown; Oliver Wood; Viktor Krum = krum; Fleur Delacour = fleur; Lily Potter; James Potter; Cornelius Fudge = fudge; Nearly Headless Nick; Kreacher; Nagini; Narcissa Malfoy; Quirinus Quirrell = quirrell; Horace Slughorn = slughorn; Filius Flitwick = flitwick; Pomona Sprout = sprout; Sybill Trelawney = trelawney; Rita Skeeter; Fluffy; Aragog; Fang; Crookshanks
+deep: Kingsley Shacklebolt; Mundungus Fletcher; Fenrir Greyback; Barty Crouch Jr. = barty crouch; Igor Karkaroff; Madame Maxime = olympe maxime; Bathilda Bagshot; Gellert Grindelwald = grindelwald; Aberforth Dumbledore; Ariana Dumbledore; Regulus Black; Andromeda Tonks; Ted Tonks; Teddy Lupin; Xenophilius Lovegood; Augusta Longbottom; Frank Longbottom; Alice Longbottom; Rufus Scrimgeour; Pius Thicknesse; Rolanda Hooch = madam hooch; Poppy Pomfrey = madam pomfrey; Irma Pince; Wilhelmina Grubbly-Plank; Cuthbert Binns = professor binns; Charity Burbage; Garrick Ollivander = ollivander; Griphook; Firenze; Bane; Peeves; Bloody Baron; Fat Friar; Helena Ravenclaw = grey lady; The Fat Lady; Sir Cadogan; Parvati Patil; Padma Patil; Pansy Parkinson; Blaise Zabini; Theodore Nott; Marcus Flint; Lee Jordan; Angelina Johnson; Katie Bell; Alicia Spinnet; Colin Creevey; Dennis Creevey; Justin Finch-Fletchley; Hannah Abbott; Ernie Macmillan; Susan Bones; Amelia Bones; Zacharias Smith; Michael Corner; Terry Boot; Anthony Goldstein; Penelope Clearwater; Marietta Edgecombe; Romilda Vane; Cormac McLaggen; Marge Dursley = aunt marge; Arabella Figg = mrs figg; Stan Shunpike; Ernie Prang; Madam Rosmerta; Tom the innkeeper; Dedalus Diggle; Elphias Doge; Hestia Jones; Emmeline Vance; Sturgis Podmore; Antonin Dolohov; Augustus Rookwood; Corban Yaxley; Amycus Carrow; Alecto Carrow; Walden Macnair; Bertha Jorkins; Ludo Bagman; Winky; Hokey; Merope Gaunt; Marvolo Gaunt; Morfin Gaunt; Hepzibah Smith; Nicolas Flamel; Godric Gryffindor; Salazar Slytherin; Helga Hufflepuff; Rowena Ravenclaw; Norbert; Grawp; Errol; Pigwidgeon; Trevor; Albus Severus Potter; Scorpius Malfoy; Gabrielle Delacour; Bogrod; Piers Polkiss
+gem: Phineas Nigellus Black = phineas nigellus
+rejects: Gandalf; Frodo; Percy Jackson; Merlin's Beard; Katniss
+
+== star-wars-character | Film
+prompt: Name a Star Wars character
+rule: From any film or series.
+plankton: Luke Skywalker = luke; Darth Vader = vader, anakin skywalker, anakin; Yoda; Han Solo = han; Princess Leia = leia, leia organa; Chewbacca = chewie; R2-D2 = r2d2, artoo; Obi-Wan Kenobi = obi wan, ben kenobi; C-3PO = c3po, threepio
+clever: Captain Kirk; Mr. Spock; Stormtrooper who missed
+schooler: Boba Fett; Emperor Palpatine = palpatine, darth sidious, the emperor; Kylo Ren = ben solo; Rey; Finn; Darth Maul = maul; Jabba the Hutt = jabba; Padmé Amidala = padme, queen amidala; Jar Jar Binks = jar jar; Lando Calrissian = lando; BB-8 = bb8; Grogu = baby yoda, the child; The Mandalorian = din djarin, mando; Poe Dameron = poe; Mace Windu; Qui-Gon Jinn = qui gon; Ahsoka Tano = ahsoka; Jango Fett; Count Dooku = dooku
+rare: General Grievous = grievous; Admiral Ackbar = ackbar; Greedo; Captain Phasma = phasma; Wicket = wicket the ewok; Uncle Owen = owen lars; Aunt Beru; Grand Moff Tarkin = tarkin; Jyn Erso; Cassian Andor = andor; K-2SO = k2so; Supreme Leader Snoke = snoke; General Hux = hux; Rose Tico; Maz Kanata; Captain Rex = rex; Commander Cody = cody; Grand Admiral Thrawn = thrawn; Asajj Ventress; Moff Gideon; Cara Dune; Greef Karga; Fennec Shand; Shmi Skywalker; Watto; Sebulba; Nien Nunb; Wedge Antilles; Lobot; Bib Fortuna; Salacious Crumb; Kit Fisto; Plo Koon; IG-11; IG-88; Bossk; Chirrut Îmwe; Saw Gerrera; Mon Mothma; Hera Syndulla; Ezra Bridger; Sabine Wren; Kanan Jarrus; Chopper; Bo-Katan Kryze
+deep: Zeb Orrelios; Biggs Darklighter; Dengar; Zuckuss; 4-LOM; Max Rebo; Sy Snootles; Oola; Boss Nass; Captain Panaka; Captain Typho; Bail Organa; Ki-Adi-Mundi; Shaak Ti; Aayla Secura; Luminara Unduli; Barriss Offee; Eeth Koth; Yaddle; Yarael Poof; Zam Wesell; Dexter Jettster; Poggle the Lesser; Wat Tambor; Nute Gunray; Lama Su; Taun We; Savage Opress; Cad Bane; Hondo Ohnaka; Embo; Aurra Sing; Fives; Echo; Hunter; Wrecker; Tech; Crosshair; Omega; Cut Lawquane; Pre Vizsla; Satine Kryze; Quinlan Vos; Bendu; Agent Kallus; Baze Malbus; Bodhi Rook; Galen Erso; Orson Krennic; Enfys Nest; Dryden Vos; Qi'ra; Tobias Beckett; L3-37; Rio Durant; DJ; Vice Admiral Holdo = holdo; Zorii Bliss; Babu Frik; Jannah; Lor San Tekka; Unkar Plutt; Bala-Tik; Kuiil; The Armorer; Paz Vizsla; Peli Motto; Cobb Vanth; Black Krrsantan; Garsa Fwip; Reva; Grand Inquisitor; Dedra Meero; Syril Karn; Luthen Rael; Vel Sartha; Kleya Marki; Bix Caleen; Maarva Andor; Kino Loy; B2EMO; Baylan Skoll; Shin Hati; Morgan Elsbeth; Huyang; Jod Na Nawood; Jacen Syndulla; Osha; Sol; Garindan; Ponda Baba; Dr. Evazan; General Veers; Admiral Piett = piett; Admiral Ozzel; Captain Needa; Moff Jerjerrod; Porkins = jek porkins; General Madine; Logray; Chief Chirpa; Paploo; Muftak; Momaw Nadon; Labria; Figrin D'an
+gem: Willrow Hood = ice cream maker guy
+rejects: Spock; Gandalf; Neo; Buzz Lightyear; Paul Atreides

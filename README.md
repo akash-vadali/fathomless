@@ -84,6 +84,8 @@ python3 tools/generate.py --push
 
 It aims for 100 answers per category, ranked by rarity, and stops early where that many do not exist (there are only 50 US states). It prints the time left. Use `--target 300` for longer lists. Stop it whenever you like and run it again: it carries on from the step where it stopped.
 
+Until a category has been generated, the game uses a hand-written stand-in from `data/standins/` if there is one.
+
 To add a category this way, add a line to the file and run it again.
 
 Local models make things up, so each list is checked a second time by the model without seeing its first opinion, and only answers it confirms are kept. That still lets mistakes through. To pick random answers to check by hand:

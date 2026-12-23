@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 import qwen
-from common import CATS, load
+from common import find_category
 from judge import judge
 
 MODEL, BUSY = None, threading.Lock()
@@ -62,7 +62,7 @@ class Handler(SimpleHTTPRequestHandler):
             cid, text = req["id"], req["text"]
             if not (isinstance(text, str) and isinstance(cid, str) and re.fullmatch(r"[a-z0-9-]+", cid)):
                 raise ValueError
-            cat = load(CATS / f"{cid}.json")
+            cat = find_category(cid)
         except (ValueError, KeyError, TypeError, OSError):
             return self.reply(400, {"error": "bad request"})
         if not MODEL:
