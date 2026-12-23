@@ -1,6 +1,6 @@
 // Pixel art, drawn here as text. One letter is one pixel; '.' is empty.
-const C = { c: '#ffb13d', d: '#d9702a', h: '#fff0b8', l: '#ffe08a', w: '#ffffff', k: '#0a1020', a: '#8fa6bb', e: '#dcd6ee', f: '#62c9ff', o: '#ff9a3c', O: '#cf641b', r: '#d8343c', R: '#ffd9c9', q: '#ff8f7a',
-  v: '#5a45b8', V: '#8d72f0', p: '#ff7bd5', g: '#d99a1f', y: '#ffd84a', W: '#fff6ec', s: '#e8d7e6', n: '#1b1430', t: '#4a2444', b: '#ffd98a', x: '#6df2c4' };
+const C = { c: '#ffb727', d: '#ff6a2b', h: '#fff6c8', l: '#ffe873', w: '#ffffff', k: '#0a1020', a: '#8fa6bb', e: '#e4f0ff', f: '#2fe6ff', o: '#ffab1f', O: '#f0641a', r: '#ff3355', R: '#ffd3de', q: '#ff8f7a',
+  v: '#7434e0', V: '#b266ff', p: '#ff5fd2', g: '#f0a418', y: '#ffe53b', W: '#fff6ec', s: '#e8d7e6', n: '#1b1430', t: '#4a2444', b: '#fff0a0', x: '#2ff5e0' };
 const A = {
   seahorse: `...cc......
 ..cccc.....

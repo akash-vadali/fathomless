@@ -5,10 +5,10 @@ import * as deck from './deck.js';
 import * as scene from './scene.js';
 import * as sound from './sound.js';
 import * as judge from './judge.js';
+import * as motion from './motion.js';
 
 const $ = id => document.getElementById(id), body = document.body;
 const m = n => n.toLocaleString('en') + 'm';
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 let dive = null, round = null, timer = 0, sureTimer = 0;
 
@@ -43,7 +43,7 @@ function flash(color) {
 }
 function countUp(from, to) {
   const b = $('score'), t0 = performance.now();
-  if (calm || from === to) { b.textContent = to.toLocaleString('en'); return; }
+  if (motion.still || from === to) { b.textContent = to.toLocaleString('en'); return; }
   let shown = from;
   (function step() {
     if (!dive || dive.score !== to) return;
@@ -74,10 +74,10 @@ async function nextRound(opening) {
   $('prompt').textContent = '…'; $('rule').textContent = '';
   setBusy(true, 'SINK'); drawClock(SECONDS);
   screen('ask');
-  if (!calm) body.classList.add('intro');
+  if (!motion.still) body.classList.add('intro');
   $('answer').focus({ preventScroll: true }); // inside the tap, so phones open the keyboard
   const mine = round = { over: false };
-  const ready = calm ? null : descent(mine, opening);
+  const ready = motion.still ? null : descent(mine, opening);
   let cat;
   try { cat = await deck.deal(); } catch {
     if (round !== mine) return;
@@ -162,7 +162,7 @@ async function finish(hit) {
     await scene.sink(t.metres, hit.a, t.color, height, n => { if (n < i) sound.line(n); });
     if (round !== mine) return;
     t.id === 'gem' ? sound.gem() : sound.land(i);
-    flash(t.color); scene.land(t, i); if (!calm) navigator.vibrate?.(20 + i * 12);
+    flash(t.color); scene.land(t, i); if (!motion.still) navigator.vibrate?.(20 + i * 12);
     $('r-tier').textContent = t.name; $('r-tier').className = t.id;
     $('r-answer').textContent = `“${hit.a}”`;
     $('r-gain').firstChild.textContent = `+${t.points} PTS`; $('r-gain').lastChild.textContent = ` · sank ${m(t.metres)}`;
@@ -214,15 +214,18 @@ $('end').onclick = () => {
   if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'SURE?'; sureTimer = setTimeout(() => { b.classList.remove('sure'); b.textContent = 'END DIVE'; }, 2500); return; }
   clearTimeout(sureTimer); b.classList.remove('sure'); b.textContent = 'END DIVE'; endDive();
 };
+const drawMotion = () => { $('motion').textContent = motion.still ? 'MOTION OFF' : 'MOTION ON'; $('motion').setAttribute('aria-pressed', !motion.still); $('motion').classList.toggle('alert', motion.still); };
+$('motion').onclick = () => { motion.toggle(); drawMotion(); };
 const drawSound = () => {
   const on = store.get('sound');
   $('sound').innerHTML = `<svg viewBox="0 0 11 11" aria-hidden="true"><path d="M0 4h2v3H0zM2 3h1v5H2zM3 2h1v7H3zM4 1h1v9H4z"/><path d="${on ? 'M6 4h1v3H6zM8 3h1v5H8zM10 2h1v7h-1z' : 'M6 3h1v1H6zM7 4h1v1H7zM8 5h1v1H8zM9 4h1v1H9zM10 3h1v1h-1zM7 6h1v1H7zM6 7h1v1H6zM9 6h1v1H9zM10 7h1v1h-1z'}"/></svg>`;
   $('sound').setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); $('sound').setAttribute('aria-pressed', on);
 };
 $('sound').onclick = () => { store.set({ sound: !store.get('sound') }); drawSound(); };
+for (const c of 'FATHOMLESS') { const i = el('i', c); i.style.setProperty('--n', $('title').children.length); $('title').append(i); }
 $('tiers').replaceChildren(...TIERS.map(t => { const li = el('li'), d = el('div'), h = el('b', t.name); h.style.color = t.color; d.append(h, el('small', t.what)); li.append(d, el('span', t.points + ' pts'), el('span', m(t.metres))); return li; }));
 
-fit(); drawSound(); showHome();
+fit(); drawSound(); drawMotion(); showHome();
 $('start').disabled = true;
 deck.loadIndex().then(() => { $('start').disabled = false; deck.prepare().catch(() => {}); }).catch(() => { $('judge').textContent = 'The categories did not load. Check your connection and reload the page.'; });
 // The optional Qwen in the browser: offered, never started unasked, and remembered once accepted.

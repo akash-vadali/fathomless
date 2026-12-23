@@ -21,12 +21,13 @@
   <div class="panel pink"><span>score</span><b id="score">0</b></div>
 </header>
 <button id="end" class="mini" type="button">END DIVE</button>
+<button id="motion" class="mini" type="button"></button>
 <button id="sound" class="mini" type="button" aria-pressed="true"></button>
 
 <main>
   <section id="home">
     <div class="sky">
-      <h1 data-t="FATHOMLESS">FATHOMLESS</h1>
+      <h1 id="title" aria-label="Fathomless"></h1>
       <p class="sub">THE DIVE WITH NO BOTTOM</p>
       <p class="lead">25 seconds each · rarer answers sink deeper</p>
     </div>
@@ -41,7 +42,7 @@
         </div>
       </details>
       <p id="best"></p>
-      <button id="start" class="big" type="button">▼ START DIVING ▼</button>
+      <button id="start" class="big" type="button"><i>▼</i> START DIVING <i>▼</i></button>
       <button id="resume" class="mini wide" type="button" hidden></button>
       <div id="qwen-row" hidden><button id="qwen" class="mini wide" type="button"></button><p id="qwen-note"></p></div>
     </div>

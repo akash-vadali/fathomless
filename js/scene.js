@@ -2,9 +2,10 @@
 // Scenery is drawn on a small canvas (one dot = P screen pixels) and enlarged; light and text are drawn sharp on top.
 import { TIERS } from './tiers.js';
 import { sprite } from './sprites.js';
+import { still } from './motion.js';
 
 const P = 2, S = 2;
-const RAMP = [[0, '#23688f'], [30, '#1d5a82'], [120, '#194f77'], [250, '#164468'], [400, '#113450'], [452, '#0c263d'], [466, '#071526'], [700, '#050e1b'], [1150, '#03070f'], [1400, '#050e1b'], [2300, '#040a15'], [2750, '#010308'], [3000, '#060f1d'], [4600, '#040a14'], [5700, '#010308'], [6050, '#070b1a'], [9500, '#050713'], [10900, '#010207'],
+const RAMP = [[0, '#1c93cf'], [30, '#1680bd'], [120, '#146cab'], [250, '#145794'], [400, '#123f73'], [452, '#0e2c55'], [466, '#071526'], [700, '#050e1b'], [1150, '#03070f'], [1400, '#050e1b'], [2300, '#040a15'], [2750, '#010308'], [3000, '#060f1d'], [4600, '#040a14'], [5700, '#010308'], [6050, '#070b1a'], [9500, '#050713'], [10900, '#010207'],
   [11050, '#190d14'], [20000, '#1c0f15'], [33000, '#120709'], [34500, '#260d0b'], [80000, '#33120a'], [150000, '#280a1c'], [250000, '#12061c']];
 const ZONES = [['reef', 455, 1290], ['spire', 1400, 2760], ['boulder', 2900, 5650], ['basalt', 5900, 10820], ['strata', 11000, 33000], ['magma', 34300, 1e12]];
 const MARKS = [[45, 'as deep as holiday divers go'], [200, 'sunlight runs out'], [385, 'nobody free-dives past here'], [443, 'empire state building, upside down'], [700, 'pressure: 71x the surface'], [828, 'burj khalifa, upside down'],
@@ -15,7 +16,6 @@ const MARKS = [[45, 'as deep as holiday divers go'], [200, 'sunlight runs out'],
 const cvs = document.getElementById('sea'), g = cvs.getContext('2d');
 const layer = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')]; };
 const [low, lg] = layer(), [lit2, tg] = layer(), [mask, mg] = layer();
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const art = {};
 for (const n of ['rays', 'kelp0', 'kelp1', 'kelp2', ...ZONES.flatMap(z => [z[0], z[0] + '-glow'])]) { const i = new Image(); i.onload = () => { art[n] = i; }; i.src = `art/${n}.webp`; }
 
@@ -78,7 +78,7 @@ export function land(t, i) {
     for (let k = 0; k < 7; k++) ink.push(blot((R() - .5) * w * .5, depth + (8 + R() * 26) / S, 9 + R() * 12, t.color));
     for (let k = 0; k <= (i > 3 ? 1 : 0); k++) rings.push({ r: 20, v: 420 - k * 110, c: t.color, life: 1.1, wait: k * .22 });
     for (let k = 0; k < 10 + i * 4; k++) bubbles.push(bub((R() - .5) * w * 1.3, R() * 30));
-    if (t.id === 'gem') for (let k = 0; k < 130; k++) bits.push({ x: R() * W, y: -20 - R() * H * .9, vx: (R() - .5) * 30, vy: 90 + R() * 130, s: P * (1 + Math.floor(R() * 2)), c: ['#ffe14a', '#ffb04d', '#5fe3ee', '#ffffff', '#b98cff'][k % 5], life: 4 + R() * 3, max: 9, grav: 0, flip: R() * 7 });
+    if (t.id === 'gem') for (let k = 0; k < 130; k++) bits.push({ x: R() * W, y: -20 - R() * H * .9, vx: (R() - .5) * 30, vy: 90 + R() * 130, s: P * (1 + Math.floor(R() * 2)), c: ['#ffe14a', '#ff5ac8', '#5fe3ee', '#ffffff', '#b98cff'][k % 5], life: 4 + R() * 3, max: 9, grav: 0, flip: R() * 7 });
   }
   pal.vy -= 420; tag = null;
 }
@@ -170,17 +170,19 @@ function frame(now) {
   vel += ((dt ? (depth - d0) / dt : 0) - vel) * .3;
   dip += (clamp(vel / 520) * H * .1 - dip) * Math.min(1, dt * 4);    // the camera lags a little behind a fast fall
   shake *= Math.exp(-dt * 5);
-  const sx = shake > .3 ? (R() - .5) * shake * 2 : 0, sy = shake > .3 ? (R() - .5) * shake * 2 : 0, eye = anchor + dip;
+  const sx = shake > .3 ? (R() - .5) * shake * 2 : 0, sy = shake > .3 ? (R() - .5) * shake * 2 : 0, eye = anchor + dip + (fall ? 0 : Math.sin(t * .7) * 3.5);   // even at rest, the camera breathes
   const y = d => eye + (d - depth) * S, top = depth - eye / S, bot = top + H / S, cx = W / 2, fy = eye + (tag?.off || 0), topPx = top * S, sub = topPx - Math.floor(topPx / P) * P;
   onFrame(depth, y(lines ?? depth), fall !== null || pan !== null || Math.abs(anchor - target()) > .5);
   const speed = clamp(Math.abs(vel) / 420), dark = smooth((depth - 260) / 700), hot = depth > 10900, reach = clamp(W * .165, 46, 250) / P;
 
   g.clearRect(0, 0, W, H); g.save(); g.translate(sx, sy); g.textBaseline = 'middle';
   if (top < 8) { // sky
-    const h = y(0), q = g.createLinearGradient(0, h - 640, 0, h); q.addColorStop(0, '#6a5291'); q.addColorStop(.42, '#cf7f80'); q.addColorStop(.76, '#f3b283'); q.addColorStop(1, '#fbe5bf'); g.fillStyle = q; g.fillRect(-20, -20, W + 40, h + 40);
-    const sunx = W * .7, suny = h - 6, u = clamp(W / 90, 6, 11); glow(g, sunx, suny, u * 46, '#fff0b0', .9);
-    for (let r = -14; r <= 2; r++) { const hw = Math.round(Math.sqrt(210 - r * r)); g.fillStyle = r < -9 ? '#fff8d8' : r < -4 ? '#ffedab' : '#ffdb85'; g.fillRect(sunx - hw * u, suny + r * u, hw * 2 * u, r > -8 && r % 3 === 0 ? u * .55 : u + .5); }
-    for (let i = 0; i < 7; i++) { const far = i % 3 === 0, k = far ? 2.5 : 4 + (i % 3) * 1.5, span = W + 420, x = ((rand(i + 2) * span + t * (far ? 2 : 4 + i)) % span) - 210, cy = h - 150 - rand(i + 40) * Math.max(140, H * .44), n = i % 2 ? 'cloud1' : 'cloud2'; draw(sprite(n, '#c9607a', 1), x, cy + k * 2.4, k, false, far ? .3 : .55); draw(sprite(n, far ? '#f3a08d' : '#ffd0a6', 1), x, cy, k, false, far ? .55 : .95); }
+    const h = y(0), q = g.createLinearGradient(0, h - 640, 0, h); q.addColorStop(0, '#2b1a66'); q.addColorStop(.36, '#8a2f9e'); q.addColorStop(.68, '#ff4f8f'); q.addColorStop(.88, '#ff9a5c'); q.addColorStop(1, '#ffd98a'); g.fillStyle = q; g.fillRect(-20, -20, W + 40, h + 40);
+    const sunx = W * .7, suny = h - 6, u = clamp(W / 90, 6, 11); 
+    for (let i = 0; i < 46; i++) { const sy = h - 200 - rand(i + 9) * 520; if (sy < H * .5) { g.fillStyle = `rgba(255,240,255,${clamp((h - 260 - sy) / 260) * (.45 + .45 * Math.sin(t * (1 + rand(i) * 2) + i * 5))})`; g.fillRect(rand(i + 77) * W, sy, 2 + (i % 5 === 0 ? 1 : 0), 2 + (i % 5 === 0 ? 1 : 0)); } }
+    glow(g, sunx, suny, u * 50, '#ff8a5c', .85); glow(g, sunx, suny, u * 24, '#fff3a0', .7);
+    for (let r = -14; r <= 2; r++) { const hw = Math.round(Math.sqrt(210 - r * r)); g.fillStyle = css(mix([255, 247, 150], [255, 62, 150], clamp((r + 13) / 13))); g.fillRect(sunx - hw * u, suny + r * u, hw * 2 * u, u + .5); } for (let k = 0; k < 5; k++) { const f = (k / 5 + t * .035) % 1, r = -9 + f * 11, hw = Math.sqrt(Math.max(0, 210 - r * r)); g.fillStyle = `rgba(214,58,140,${.75 * Math.min(1, f * 3)})`; g.fillRect(sunx - hw * u - 2, suny + r * u, hw * 2 * u + 4, u * (.15 + f * .55)); }
+    for (let i = 0; i < 7; i++) { const far = i % 3 === 0, k = far ? 2.5 : 4 + (i % 3) * 1.5, span = W + 420, x = ((rand(i + 2) * span + t * (far ? 2 : 4 + i)) % span) - 210, cy = h - 150 - rand(i + 40) * Math.max(140, H * .44), n = i % 2 ? 'cloud1' : 'cloud2'; draw(sprite(n, '#7a2a92', 1), x, cy + k * 2.4, k, false, far ? .3 : .55); draw(sprite(n, far ? '#c94fa8' : '#ff8fb8', 1), x, cy, k, false, far ? .55 : .95); }
   }
   // --- scenery, on the small canvas
   sea(topPx);
@@ -192,8 +194,10 @@ function frame(now) {
   for (let c = Math.max(0, Math.floor((top - 60) / 74)); c * 74 < bot + 60; c++) for (let k = 0; k < 2; k++) {
     const n = c * 7 + k, d = c * 74 + 44 + rand(n) * 50, kinds = zone(d); if (!kinds || rand(n + .6) < .42) continue;
     const kind = kinds[Math.floor(rand(n + .3) * kinds.length)]; if ((kind === 'whale' || kind === 'shark') && rand(n + .9) < .55) continue;
-    const base = water(d), tint = css(d < 560 ? mix(base, [4, 14, 30], .6) : mix(base, [96, 140, 190], .13)), w = low.width, span = w + 160, dir = rand(n + .2) < .5 ? 1 : -1, x = ((rand(n + .4) * span + dir * t * (3 + rand(n + .5) * 8)) % span + span) % span - 80, yy = (d - top) * S / P + Math.sin(t * 1.2 + n) * 2;
+    const base = water(d), tint = css(d < 560 ? mix(base, [4, 14, 30], .6) : mix(base, [96, 140, 190], .13)), w = low.width, span = w + 160, dir = rand(n + .2) < .5 ? 1 : -1, x = ((rand(n + .4) * span + dir * t * (7 + rand(n + .5) * 14)) % span + span) % span - 80, yy = (d - top) * S / P + Math.sin(t * 1.2 + n) * 3.5;
     if (kind === 'tiny') for (let j = 0; j < 8; j++) draw(sprite('fish', tint), x + (j * 23 % 97) - 40, yy + (j * 13 % 37) - 18 + Math.sin(t * 2 + j), .8, dir > 0, 1, 0, lg);
+    else if (kind === 'jelly' && d > 250) { const c = ['#ff5ac8', '#2ff1ff', '#b266ff'][n % 3], beat = Math.sin(t * 2.1 + n), up = yy - (beat > 0 ? beat * 5 : 0); lg.save(); lg.globalCompositeOperation = 'lighter'; glow(lg, x, up, 26 + beat * 4, c, .5 + beat * .12); lg.restore(); lg.save(); lg.translate(x, up); lg.scale(1 + beat * .1, 1 - beat * .1); draw(sprite('jelly', css(mix(hex(c), [255, 255, 255], .3)), 1), 0, 0, 1, false, .82, 0, lg); lg.restore(); }
+    else if (kind === 'angler') { draw(sprite(kind, css(mix(base, [120, 90, 190], .34)), 1), x, yy, 1, dir > 0, 1, 0, lg); lg.save(); lg.globalCompositeOperation = 'lighter'; glow(lg, x + dir * 11, yy - 8, 24, '#ffe36b', .7 + .25 * Math.sin(t * 3.3 + n)); lg.restore(); }
     else draw(sprite(kind, tint, kind !== 'fish'), x, yy, kind === 'fish' ? 1.4 : 1, kind === 'angler' || kind === 'fish' ? dir > 0 : dir < 0, 1, 0, lg);
   }
   kelp(topPx, t);
@@ -209,23 +213,26 @@ function frame(now) {
     tg.globalCompositeOperation = 'source-in'; tg.drawImage(mask, 0, 0); // coloured light, only where there is rock
     lg.save(); lg.globalCompositeOperation = 'color-dodge'; lg.globalAlpha = W < 700 ? .42 : .62; lg.drawImage(lit2, 0, 0); lg.restore();
   }
-  lg.save(); lg.globalCompositeOperation = 'lighter'; walls(lg, topPx, reach, '-glow', .78 + .22 * Math.sin(t * 1.3)); lg.restore();
+  lg.save(); lg.globalCompositeOperation = 'lighter'; walls(lg, topPx, reach, '-glow', .85 + .15 * Math.sin(t * 1.3)); walls(lg, topPx, reach, '-glow', .3 + .3 * Math.sin(t * 2.7)); lg.restore();
   if (y(0) > 0) lg.clearRect(0, 0, low.width, Math.max(0, horizon));
   g.drawImage(low, 0, -sub, low.width * P, low.height * P);
   if (top < 8) { // the surface: a smooth swell with a bright lip, drawn sharp
     const s0 = y(0), wave = (x, o) => Math.sin(x / 92 + t * .8 + o) * 4 + Math.sin(x / 37 - t * 1.1 + o * 2) * 1.7;
     const path = o => { g.beginPath(); g.moveTo(-20, s0 + 30); for (let x = -20; x <= W + 20; x += 8) g.lineTo(x, s0 + wave(x, o)); g.lineTo(W + 20, s0 + 30); g.closePath(); };
-    g.fillStyle = 'rgba(96,170,190,.55)'; g.save(); g.translate(0, -5); path(2.4); g.fill(); g.restore();
-    const q = g.createLinearGradient(0, s0 - 6, 0, s0 + 32); q.addColorStop(0, '#3f98b8'); q.addColorStop(1, 'rgba(42,127,166,0)'); g.fillStyle = q; path(0); g.fill();
-    g.strokeStyle = 'rgba(255,236,196,.85)'; g.lineWidth = 2; g.beginPath(); for (let x = -20; x <= W + 20; x += 8) g.lineTo(x, s0 + wave(x, 0)); g.stroke();
-    glow(g, W * .7, s0 + 4, 230, '#ffe0a0', .32);
-    const shipX = m === 'home' ? W * .3 : cx - Math.min(W * .3, 330); draw(sprite('ship', '', 1), shipX, s0 - 17 + wave(shipX, 0) * .7, W < 600 ? 1.5 : 2, false, 1, Math.sin(t * .8) * .014);
+    g.fillStyle = 'rgba(70,210,235,.5)'; g.save(); g.translate(0, -5); path(2.4); g.fill(); g.restore();
+    const q = g.createLinearGradient(0, s0 - 6, 0, s0 + 32); q.addColorStop(0, '#38c4ee'); q.addColorStop(1, 'rgba(28,147,207,0)'); g.fillStyle = q; path(0); g.fill();
+    g.shadowColor = '#6ff4ff'; g.shadowBlur = 14; g.strokeStyle = '#d8fdff'; g.lineWidth = 2; g.beginPath(); for (let x = -20; x <= W + 20; x += 8) g.lineTo(x, s0 + wave(x, 0)); g.stroke();
+    g.shadowBlur = 0; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 16; i++) { const f = (i + .5) / 16, wide = (90 - f * 50) * (.6 + .4 * Math.sin(t * 1.7 + i * 2.1)); g.fillStyle = `rgba(255,${150 - f * 60 | 0},${120 + f * 40 | 0},${.34 * (1 - f)})`; g.fillRect(W * .7 - wide + Math.sin(t * .9 + i) * 8, s0 + 6 + i * 7, wide * 2, 2.5); } g.restore();
+    for (let i = 0; i < 3; i++) { const bx = ((rand(i + 3) * (W + 200) + t * (16 + i * 5)) % (W + 200)) - 100, by = s0 - 150 - i * 46 + Math.sin(t * .7 + i) * 12, w = Math.sin(t * 5 + i * 2) * 5; g.strokeStyle = '#2b1240'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(bx - 11, by - w); g.lineTo(bx, by); g.lineTo(bx + 11, by - w); g.stroke(); }
+    const shipX = m === 'home' ? W * .3 : cx - Math.min(W * .3, 330); draw(sprite('ship', '', 1), shipX, s0 - 17 + wave(shipX, 0) * .7, W < 600 ? 1.5 : 2, false, 1, Math.sin(t * .8) * .02); { const k = W < 600 ? 1.5 : 2, lx = shipX - 22 * k, ly = s0 - 17 + wave(shipX, 0) * .7; glow(g, lx, ly - 6 * k, 34 * k, '#ffe36b', .34 + .08 * Math.sin(t * 9) * Math.sin(t * 2.3)); if (Math.sin(t * 2.2) > .3) glow(g, shipX + 12 * k, ly - 16 * k, 13 * k, '#ff3d63', .95); for (let i = 0; i < 6; i++) { const f = (t * .22 + i / 6) % 1; g.fillStyle = `rgba(90,40,110,${.42 * (1 - f)})`; const z = 4 + f * 13; g.fillRect(lx - 4 - f * 46 - Math.sin(t + i) * 4, ly - 20 * k - f * 58, z, z); } }
   }
   // --- light and air
   if (m !== 'home') { // the wash of light the answer leaves above it
-    if (tag) { const long = 1.4 + speed * 1.1, x = cx + tag.x; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, fy + 10); g.save(); g.scale(1, long); g.beginPath(); g.rect(-90, -90, 180, 90); g.clip(); glow(g, 0, 0, 46, '#3fb8d4', .1 + speed * .08); g.restore(); glow(g, 0, -34, 74, '#2f9fc0', .3 + speed * .1); g.restore(); }
+    if (tag) { const long = 1.4 + speed * 1.1, x = cx + tag.x; g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, fy + 10); g.save(); g.scale(1, long); g.beginPath(); g.rect(-90, -90, 180, 90); g.clip(); glow(g, 0, 0, 46, '#2ff1ff', .1 + speed * .08); g.restore(); glow(g, 0, -34, 74, '#19c4ff', .34 + speed * .12); g.restore(); }
   }
   for (let i = 0; i < 80; i++) { const par = .45 + rand(i) * .95, span = H + 40, yy = (((rand(i + 100) * span - depth * S * par + t * 4 * par + (eye - askY) * .3) % span) + span) % span - 20; if (y(0) > yy) continue; const len = clamp(Math.abs(vel) * par * .016, P, 14); g.fillStyle = `rgba(190,228,255,${(.05 + rand(i + 7) * .24) * (.7 + .3 * Math.sin(t * 1.5 + i))})`; g.fillRect(rand(i + 50) * W + Math.sin(t * .4 + i) * 9, yy - len / 2, P, len); }
+  // Glowing plankton: slow neon sparks that wander and wink
+  if (!still) { g.save(); g.globalCompositeOperation = 'lighter'; const many = W < 700 ? 16 : 30; for (let i = 0; i < many; i++) { const span = H + 80, x = rand(i + 300) * W + Math.sin(t * .33 + i * 2) * 34, yy = (((rand(i + 400) * span - depth * S * .8 - t * (5 + rand(i) * 9)) % span) + span) % span - 40, on = Math.max(0, Math.sin(t * (.7 + rand(i + 5)) + i * 3)); if (yy < y(0) + 40 || on < .05) continue; const c = ['#2ff1ff', '#ff5ac8', '#7dffb0', '#b266ff'][i % 4], a = on * (.35 + dark * .5); glow(g, x, yy, 15, c, a * .6); g.fillStyle = pale(c, .6); g.globalAlpha = a; g.fillRect(x - 1, yy - 1, 2.5, 2.5); g.globalAlpha = 1; } g.restore(); }
   if (dark) { const r = Math.hypot(W, H) * .62, q = g.createRadialGradient(cx, fy, Math.min(W, H) * .2, cx, fy, r); q.addColorStop(0, 'rgba(1,3,10,0)'); q.addColorStop(.55, `rgba(1,3,10,${.3 * dark})`); q.addColorStop(1, `rgba(1,3,10,${(hot ? .55 : .74) * dark})`); g.fillStyle = q; g.fillRect(-20, -20, W + 40, H + 40); }
   { const q = g.createLinearGradient(0, 0, 0, 150); q.addColorStop(0, `rgba(3,8,20,${.5 * dark})`); q.addColorStop(1, 'rgba(3,8,20,0)'); g.fillStyle = q; g.fillRect(-20, -20, W + 40, 170); }
   // --- chart: ruler, notes, tier lines
@@ -241,9 +248,9 @@ function frame(now) {
     const ly = y(lines + r.metres), at = lit[i], half = Math.min(W / 2 - 14, 392), age = at ? (now - at) / 1000 : 0, hit = landed?.i === i, seen = smooth((now - lineT) / 900 - i * .12);
     if (ly < -20 || ly > H + 20 || (resting && !at)) return;
     const pulse = at ? Math.exp(-age * 1.7) : 0, a = at ? (resting ? Math.max(0, .85 - age * (hit ? .8 : .25)) : .62 + pulse * .38) : .34 * seen; if (a <= 0) return;
-    if (at) { g.save(); g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter'; const hh = 15 + pulse * 30; g.globalAlpha = a * (.4 + pulse * .55); g.drawImage(bar(r.color), cx - half * 1.12, ly - hh, half * 2.24, hh * 2); g.restore(); }
-    g.fillStyle = at ? pale(r.color, .35 + pulse * .65) : '#a9c8e4'; g.globalAlpha = a; const n = Math.floor(half / 7); for (let k = -n; k < n; k++) { g.globalAlpha = a * clamp((n - Math.abs(k)) / 9, .15); g.fillRect(cx + k * 7, ly - 1, 4, 2); } g.globalAlpha = 1;
-    if (!(resting && hit) && ly > 134) { g.globalAlpha = Math.min(1, a * 1.25); const s = `${r.name.toUpperCase()} · ${r.points}`, lx2 = cx + half - (narrow ? 44 : 8); text(s, lx2, ly - 13, 17, at ? pale(r.color, .6) : '#c4daee', 'right', at ? 6 + pulse * 10 : 0, r.color, 1.6); const tw = g.measureText(s).width + s.length * 1.6; draw(sprite(r.id, '', 1), lx2 - tw - 20, ly - 14, .62, false, at ? 1 : .6); g.globalAlpha = 1; }
+    if (at) { g.save(); g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter'; const hum = .9 + .1 * Math.sin(t * 7 + i * 2), hh = 22 + pulse * 40; g.globalAlpha = Math.min(1, a * (.62 + pulse * .6) * hum); g.drawImage(bar(r.color), cx - half * 1.12, ly - hh, half * 2.24, hh * 2); g.restore(); }
+    g.fillStyle = at ? pale(r.color, .6 + pulse * .4) : '#a9c8e4'; g.globalAlpha = a; const n = Math.floor(half / 7); for (let k = -n; k < n; k++) { g.globalAlpha = a * clamp((n - Math.abs(k)) / 9, .15); g.fillRect(cx + k * 7, ly - 1, 4, 2); } g.globalAlpha = 1;
+    if (!(resting && hit) && ly > 134) { g.globalAlpha = Math.min(1, a * 1.25); const s = `${r.name.toUpperCase()} · ${r.points}`, lx2 = cx + half - (narrow ? 44 : 8); text(s, lx2, ly - 13, 17, at ? pale(r.color, .6) : '#c4daee', 'right', at ? 10 + pulse * 12 : 0, r.color, 1.6); const tw = g.measureText(s).width + s.length * 1.6; draw(sprite(r.id, '', 1), lx2 - tw - 20, ly - 14, .62, false, at ? 1 : .6); g.globalAlpha = 1; }
   });
   // --- ink, bubbles
   if (fall && tag && !still && R() < .035 + speed * .045) ink.push(blot(tag.x + (R() - .5) * 14, depth + tag.off / S - 5, 7 + R() * 8, tag.color));
@@ -260,15 +267,15 @@ function frame(now) {
     while (fit() > W - 96 && size > 18) size--; while (fit() > W - 96) s = s.slice(0, -3) + '…”';
     const w = fit() + 56, h = 38; tag.w = w;
     g.save(); g.translate(cx + tag.x, fy + 22); g.rotate(tag.a); g.scale(pop * (1 + hush * .06), pop * (1 + speed * .04 + hush * .06));
-    g.shadowColor = rgba(tag.color, .35 + hush * .6); g.shadowBlur = 16 + hush * 46; notched(-w / 2, -h / 2, w, h); g.fillStyle = `rgba(${mix([13, 20, 40], [28, 38, 66], dark)},.9)`; g.fill(); g.shadowBlur = 0;
-    text(s, -13, 1, size, pale(tag.color, .42 + hush * .5), 'center', 7 + hush * 12, tag.color, 2); text('▼', w / 2 - 22, 1 + Math.sin(t * 5) * 2, 18, pale(tag.color, .3), 'center', 4, tag.color, 0); g.restore();
+    g.shadowColor = rgba(tag.color, .75 + hush * .25); g.shadowBlur = 22 + hush * 46; notched(-w / 2, -h / 2, w, h); g.fillStyle = `rgba(${mix([13, 20, 40], [28, 38, 66], dark)},.9)`; g.fill(); g.shadowBlur = 0; g.strokeStyle = rgba(tag.color, .7); g.lineWidth = 1.5; g.stroke();
+    text(s, -13, 1, size, pale(tag.color, .5 + hush * .5), 'center', 11 + hush * 12, tag.color, 2); text('▼', w / 2 - 22, 1 + Math.sin(t * 5) * 2, 18, pale(tag.color, .3), 'center', 4, tag.color, 0); g.restore();
   }
   // --- landing
   if (landed) {
     const age = (now - landed.t0) / 1000, k = still ? 1 : clamp(age / .75), e = 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2, by = landY() - (H < 560 ? 58 : 92) + Math.sin(t * 1.6) * 5, z = (H < 560 ? 1.6 : 2.6) * Math.max(.05, e);
     if (landed.t.id === 'gem' && !still) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + t * .22, w = .07 + .05 * Math.sin(t + i * 2), q = g.createRadialGradient(cx, by, 0, cx, by, 520); q.addColorStop(0, 'rgba(255,214,90,.34)'); q.addColorStop(1, 'rgba(255,170,40,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(cx, by); g.lineTo(cx + Math.cos(a - w) * 520, by + Math.sin(a - w) * 520); g.lineTo(cx + Math.cos(a + w) * 520, by + Math.sin(a + w) * 520); g.fill(); } g.restore(); }
-    glow(g, cx, by, 120 * e, landed.t.color, .34 + .4 * Math.exp(-age * 3)); g.save(); g.shadowColor = landed.t.color; g.shadowBlur = 22; draw(sprite(landed.t.id, '', 1), cx, by, z, false, clamp(age * 6)); g.restore();
-    if (!narrow) text('YOU', W - 74, landY(), 17, '#ffd9a0', 'right', 5, '#ffb04d', 2); g.fillStyle = '#ffb04d'; g.fillRect(W - (narrow ? 34 : 68), landY() - .5, narrow ? 18 : 52, 1.5); g.fillRect(W - 10, landY() - 5, 10, 10);
+    glow(g, cx, by, (138 + Math.sin(t * 2.4) * 12) * e, landed.t.color, .46 + .4 * Math.exp(-age * 3)); g.save(); g.shadowColor = landed.t.color; g.shadowBlur = 34; draw(sprite(landed.t.id, '', 1), cx, by, z, false, clamp(age * 6)); g.restore();
+    if (!narrow) text('YOU', W - 74, landY(), 17, '#ffd6f2', 'right', 5, '#ff5ac8', 2); g.fillStyle = '#ff5ac8'; g.fillRect(W - (narrow ? 34 : 68), landY() - .5, narrow ? 18 : 52, 1.5); g.fillRect(W - 10, landY() - 5, 10, 10);
   }
   for (const r of rings) { if ((r.wait -= dt) > 0) continue; r.life -= dt; r.r += r.v * dt; r.v *= 1 - dt * .9; const a = clamp(r.life); g.save(); g.translate(cx, landY() + 10); g.scale(1, .5); for (const [lw, aa] of [[26, .08], [10, .14], [2.5, .5]]) { g.strokeStyle = rgba(r.c, a * a * aa); g.lineWidth = lw; g.beginPath(); g.arc(0, 0, r.r, 0, 7); g.stroke(); } g.restore(); }
   rings = rings.filter(r => r.life > 0);
@@ -280,7 +287,7 @@ function frame(now) {
   const gy = fall ? fy + 4 + Math.cos(t * 2.9) * 16 : m === 'result' ? landY() - 90 + Math.cos(t * 1.3) * 22 : H * (m === 'home' ? .72 : .66) + Math.cos(t * .8) * 16;
   const pull = fall ? 22 : 7; pal.vx += ((gx - pal.x) * pull - pal.vx * 6.5) * dt; pal.vy += ((gy - pal.y) * pull - pal.vy * 6.5) * dt; pal.x += pal.vx * dt; pal.y += pal.vy * dt;
   if (Math.abs(pal.vx) > 14) pal.face = Math.sign(pal.vx);
-  glow(g, pal.x, pal.y, 52, '#ff9d3a', .28 + .06 * Math.sin(t * 2.4)); g.save(); g.shadowColor = '#ff9d3a'; g.shadowBlur = 12; draw(sprite('seahorse', '', 1), pal.x, pal.y, 1.3, pal.face < 0, 1, clamp(pal.vy / 900, -.4, .4) * pal.face); g.restore();
+  glow(g, pal.x, pal.y, 66, '#ffa01f', .42 + .06 * Math.sin(t * 2.4)); g.save(); g.shadowColor = '#ff9d3a'; g.shadowBlur = 18; draw(sprite('seahorse', '', 1), pal.x, pal.y, 1.3, pal.face < 0, 1, clamp(pal.vy / 900, -.4, .4) * pal.face); g.restore();
   g.restore();
 }
 document.fonts?.load('20px VT').catch(() => {});
