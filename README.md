@@ -94,6 +94,10 @@ python3 tests/generate_test.py
 node tests/parity.mjs
 ```
 
+```bash
+node tests/deck.mjs
+```
+
 `tests/play.js` plays the game in a real browser and needs Playwright.
 
 ## Credits

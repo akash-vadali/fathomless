@@ -1,6 +1,6 @@
 // Everything saved in this browser. Works, without saving, when storage is blocked.
 const KEY = 'fathomless.v1';
-const blank = { seen: [], last: null, best: null, dive: null, sound: true };
+const blank = { seen: [], recent: [], best: null, dive: null, sound: true };
 let state = { ...blank };
 try { state = { ...blank, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 export const get = k => state[k];

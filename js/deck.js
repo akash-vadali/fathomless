@@ -17,15 +17,24 @@ export function category(id) {
   }
   return cache.get(id);
 }
-export function pick(ids, seen, last, random = Math.random) {
+// `seen` is this pass through the deck; `recent` is the last half-deck dealt, in order.
+// Holding `recent` back means a reshuffle can never bring back something you only just had.
+export function pick(ids, seen, recent, random = Math.random) {
   let left = ids.filter(id => !seen.includes(id));
-  if (!left.length) left = ids.length > 1 ? ids.filter(id => id !== last) : ids;
+  if (!left.length) left = ids;
+  const fresh = left.filter(id => !recent.includes(id));
+  if (fresh.length) left = fresh;
   return left[Math.floor(random() * left.length)];
+}
+export function after(ids, id, seen, recent) {
+  seen = seen.filter(x => ids.includes(x));
+  if (seen.length >= ids.length) seen = [];
+  return { seen: [...seen, id], recent: [...recent.filter(x => x !== id), id].slice(-Math.max(1, Math.floor(ids.length / 2))) };
 }
 // Loads the next category ahead of time, so a round starts at once.
 export function prepare() {
   if (!ready) {
-    const id = pick(index.map(c => c.id), store.get('seen'), store.get('last'));
+    const id = pick(index.map(c => c.id), store.get('seen'), store.get('recent'));
     ready = category(id);
     ready.catch(() => { ready = null; });
   }
@@ -34,8 +43,6 @@ export function prepare() {
 export async function deal() {
   const cat = await prepare();
   ready = null;
-  let seen = store.get('seen').filter(id => index.some(c => c.id === id));
-  if (seen.length >= index.length) seen = [];
-  store.set({ seen: [...seen, cat.id], last: cat.id });
+  store.set(after(index.map(c => c.id), cat.id, store.get('seen'), store.get('recent')));
   return cat;
 }
