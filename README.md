@@ -76,6 +76,6 @@ node tests/parity.mjs
 
 `tests/play.js` plays the game in a real browser and needs Playwright.
 
-## Fonts
+## Look and credits
 
-Archivo and Vollkorn, under the SIL Open Font License (see `fonts/`).
+The look and dive pacing are modelled on [Krillion](https://krillion.io/). The code, pixel art, sounds and questions here are original, and this project is not connected to it. The font is VT323, under the SIL Open Font License (see `fonts/`).

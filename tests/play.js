@@ -15,7 +15,7 @@ const T = {
     for (let i = 0; i < n; i++) { await ready(p); const c = await cat(p); seen.push(c.id); const a = c.answers.find(a => a.t === order[i % 6]); depth += M[a.t]; await say(p, a.a); await p.waitForSelector('#next:visible'); if (i < n - 1) await p.click('#next'); }
     ok('no category repeats in a full pass', new Set(seen.slice(0, Math.min(total, n))).size === Math.min(total, n));
     if (n > total) ok('second pass uses every category again, no back-to-back repeat', new Set(seen.slice(total)).size === total && seen[total] !== seen[total - 1]);
-    ok('depth adds up over ' + n + ' rounds', (await p.textContent('#depth')) === depth.toLocaleString('en') + ' m', depth);
+    ok('depth adds up over ' + n + ' rounds', (await p.textContent('#depth')) === depth.toLocaleString('en') + 'm', depth);
     await p.click('#end'); await p.click('#end'); ok('summary depth', (await p.textContent('#s-title')).includes(depth.toLocaleString('en')));
     await p.reload(); ok('personal best survives reload', (await p.textContent('#best')).includes(depth.toLocaleString('en')));
     ok('no page errors', !p.errs.length, p.errs.join());
@@ -23,15 +23,15 @@ const T = {
   async paths(b) {
     const p = await open(b); await p.click('#start'); await ready(p); let c = await cat(p);
     const long = c.answers.find(a => a.a.length > 8 && /^[a-z ]+$/i.test(a.a)).a, typo = long.slice(0, 4) + long.slice(5);
-    await say(p, 'zzqx'); ok('wrong answer can be retried', (await p.textContent('#msg')).includes('does not sink') && await p.isVisible('#answer'));
-    await say(p, typo); await p.waitForSelector('#next:visible'); ok('typo accepted', (await p.textContent('#r-answer')) === long, typo + ' -> ' + long);
+    await say(p, 'zzqx'); ok('wrong answer can be retried', (await p.textContent('#msg')).includes('floats back up') && await p.isVisible('#answer'));
+    await say(p, typo); await p.waitForSelector('#next:visible'); ok('typo accepted', (await p.textContent('#r-answer')) === `“${long}”`, typo + ' -> ' + long);
     const before = await p.textContent('#depth'); await p.reload(); await p.waitForSelector('#start:enabled');
     ok('dive can be resumed', (await p.textContent('#resume')).includes(before)); await p.click('#resume'); await ready(p); ok('depth restored', (await p.textContent('#depth')) === before);
     const t0 = Date.now(); await p.waitForSelector('#next:visible', { timeout: 28000 }); const s = (Date.now() - t0) / 1000;
-    ok('timeout after 25 s scores 0', s > 23.5 && s < 26 && (await p.textContent('#r-gain')) === '0 points' && (await p.textContent('#depth')) === before, s.toFixed(1) + ' s');
+    ok('timeout after 25 s scores 0', s > 23.5 && s < 26 && (await p.textContent('#r-gain')).startsWith('+0 PTS') && (await p.textContent('#depth')) === before, s.toFixed(1) + ' s');
     if (shots) await p.screenshot({ path: shots + '/timeout.png' }); ok('no page errors', !p.errs.length, p.errs.join());
     const k = await open(b, { viewport: { width: 360, height: 380 }, isMobile: true, hasTouch: true }); await k.click('#start'); await ready(k);
-    const box = await k.evaluate(() => ['ask', 'form', 'hud'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return [r.top, r.bottom]; }));
+    const box = await k.evaluate(() => ['#ask', '.entry', '#hud'].map(i => { const r = document.querySelector(i).getBoundingClientRect(); return [r.top, r.bottom]; }));
     ok('phone with keyboard open: nothing overlaps', box[2][1] <= box[0][0] + 6 && box[0][1] < box[1][0] && box[1][1] <= 381, JSON.stringify(box)); if (shots) await k.screenshot({ path: shots + '/keyboard.png' });
   },
   async judge(b) { // run against play.py with a model attached
