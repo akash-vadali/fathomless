@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fathomless</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="description" content="An endless trivia dive. Name one thing before the clock runs out; the rarer your answer, the deeper you sink.">
+<meta name="theme-color" content="#f4c23d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="home">
+<canvas id="sea" aria-hidden="true"></canvas>
+
+<header id="hud">
+  <div class="stat"><b id="depth">0 m</b><span id="round">Round 1</span></div>
+  <div class="stat right"><b id="score">0</b><span>points</span></div>
+  <button id="end" type="button">End dive</button>
+</header>
+<button id="sound" type="button" aria-pressed="true">Sound on</button>
+
+<main>
+  <section id="home">
+    <h1>Fathomless</h1>
+    <p class="lead">Name one thing in 25 seconds. The rarer it is, the deeper you sink. There is no bottom.</p>
+    <div class="row">
+      <button id="start" class="go" type="button">Start diving</button>
+      <button id="resume" class="alt" type="button" hidden></button>
+    </div>
+    <p id="best"></p>
+    <details id="how">
+      <summary>How deep each answer goes</summary>
+      <ul id="tiers"></ul>
+      <p>If an answer is not accepted, try another while the clock runs. Run out of time and you score 0, but the dive goes on until you end it.</p>
+    </details>
+    <p id="judge"></p>
+  </section>
+
+  <section id="ask" aria-live="polite">
+    <h2 id="prompt"></h2>
+    <p id="rule"></p>
+  </section>
+
+  <section id="result" aria-live="polite">
+    <h2 id="r-tier"></h2>
+    <p id="r-answer"></p>
+    <p id="r-gain"></p>
+    <p id="r-note"></p>
+    <button id="next" class="go" type="button">Go deeper</button>
+  </section>
+
+  <section id="summary">
+    <h2 id="s-title"></h2>
+    <p id="s-best"></p>
+    <dl id="s-stats"></dl>
+    <div class="row"><button id="again" class="go" type="button">Dive again</button><button id="tohome" class="alt" type="button">Surface</button></div>
+    <h3>Your dive</h3>
+    <p class="hint">Open a round to see every answer it would have taken.</p>
+    <div id="log"></div>
+  </section>
+</main>
+
+<form id="form" autocomplete="off">
+  <p id="msg" role="status"></p>
+  <div id="bar"><i></i></div>
+  <div class="entry">
+    <output id="clock" aria-label="seconds left">25</output>
+    <input id="answer" type="text" maxlength="80" placeholder="Type one answer" aria-label="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button id="drop" class="go" type="submit">Drop</button>
+  </div>
+</form>
+<noscript>Fathomless needs JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[
+{"id": "african-country", "prompt": "Name a country in Africa", "subject": "Geography", "n": 56},
+{"id": "ball-sport", "prompt": "Name a sport or game played with a ball", "subject": "Sport", "n": 161},
+{"id": "bone", "prompt": "Name a bone in the human body", "subject": "Anatomy", "n": 70},
+{"id": "cheese", "prompt": "Name a cheese", "subject": "Food and drink", "n": 158},
+{"id": "dog-breed", "prompt": "Name a breed of dog", "subject": "Animals", "n": 269},
+{"id": "element", "prompt": "Name an element", "subject": "Science", "n": 124},
+{"id": "greek-myth", "prompt": "Name a figure from Greek mythology", "subject": "Mythology", "n": 294},
+{"id": "has-keys", "prompt": "Name something that has keys", "subject": "Everyday things", "n": 103},
+{"id": "instrument", "prompt": "Name a musical instrument", "subject": "Music", "n": 226},
+{"id": "shakespeare", "prompt": "Name a play by Shakespeare", "subject": "Literature", "n": 41}
+]
