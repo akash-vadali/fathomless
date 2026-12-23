@@ -74,10 +74,10 @@ async function nextRound(opening) {
   $('prompt').textContent = '…'; $('rule').textContent = '';
   setBusy(true, 'SINK'); drawClock(SECONDS);
   screen('ask');
-  if (opening && !calm) body.classList.add('intro');
+  if (!calm) body.classList.add('intro');
   $('answer').focus({ preventScroll: true }); // inside the tap, so phones open the keyboard
   const mine = round = { over: false };
-  const ready = opening && !calm ? descent(mine) : null;
+  const ready = calm ? null : descent(mine, opening);
   let cat;
   try { cat = await deck.deal(); } catch {
     if (round !== mine) return;
@@ -94,13 +94,13 @@ async function nextRound(opening) {
   deck.prepare().catch(() => {});
 }
 
-// The first dive opens with the camera sinking from the sky while a short countdown runs.
-async function descent(mine) {
-  scene.descend(2900); sound.surface();
-  for (const n of [3, 2, 1]) {
+// Every question opens with a short descent and countdown, so there is time to read it. The first starts up in the sky.
+async function descent(mine, opening) {
+  if (opening) { scene.descend(2900); sound.surface(); }
+  for (const n of opening ? [3, 2, 1] : [2, 1]) {
     if (round !== mine) return;
     $('count').textContent = `going under · clock starts in ${n}`;
-    await new Promise(r => setTimeout(r, 1000));
+    await new Promise(r => setTimeout(r, opening ? 1000 : 750));
   }
 }
 $('answer').addEventListener('input', () => {
