@@ -60,7 +60,7 @@ def ask(m, system, user, schema, timeout=60, temperature=0, max_tokens=200):
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     if m["api"] == "ollama":
         body = {"model": m["model"], "messages": msgs, "stream": False, "format": schema, "think": False, "keep_alive": "30m",
-                "options": {"temperature": temperature, "num_predict": max_tokens}}
+                "options": {"temperature": temperature, "num_predict": max_tokens, "num_ctx": 8192}}
         try:
             text = _http(m["base"] + "/api/chat", body, timeout)["message"]["content"]
         except urllib.error.HTTPError as e:

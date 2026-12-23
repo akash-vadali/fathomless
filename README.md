@@ -66,13 +66,21 @@ The validator fails on duplicates, missing tiers, anything but one gem, malforme
 
 ## Generate categories with your own Qwen
 
-`content/categories.txt` lists categories, one per line. This asks your local Qwen for the answers to every one that has no answers yet:
+`content/categories.txt` lists 490 categories, one per line. With Ollama or LM Studio's local server running, try two first:
 
 ```bash
-python3 tools/generate.py --limit 5
+python3 tools/generate.py --limit 2
 ```
 
-Leave off `--limit` to do them all. Stop it whenever you like and run it again: it carries on from the step where it stopped. To add a category this way, add a line to the file and run it again.
+Then do them all, uploading to GitHub after every 5 so the live site grows as it goes:
+
+```bash
+python3 tools/generate.py --push
+```
+
+It aims for 1,000 answers per category, ranked by rarity, and stops early where that many do not exist (there are only 50 US states). A full run can take days on a home computer. It prints the time left, and `--target 300` makes it much quicker. Stop it whenever you like and run it again: it carries on from the step where it stopped.
+
+To add a category this way, add a line to the file and run it again.
 
 Local models make things up, so each list is checked a second time by the model without seeing its first opinion, and only answers it confirms are kept. That still lets mistakes through. To pick random answers to check by hand:
 
