@@ -64,10 +64,30 @@ Each category has exactly one One in a Krillion answer. Qwen can never award it.
 
 The validator fails on duplicates, missing tiers, anything but one gem, malformed answers, and any accepted answer that is also in `rejects`. It cannot know facts, so check those yourself.
 
+## Generate categories with your own Qwen
+
+`content/categories.txt` lists categories, one per line. This asks your local Qwen for the answers to every one that has no answers yet:
+
+```bash
+python3 tools/generate.py --limit 5
+```
+
+Leave off `--limit` to do them all. Stop it whenever you like and run it again: it carries on from the step where it stopped. To add a category this way, add a line to the file and run it again.
+
+Local models make things up, so each list is checked a second time by the model without seeing its first opinion, and only answers it confirms are kept. That still lets mistakes through. To pick random answers to check by hand:
+
+```bash
+python3 tools/sample.py 100
+```
+
 ## Tests
 
 ```bash
 python3 tests/judge_test.py
+```
+
+```bash
+python3 tests/generate_test.py
 ```
 
 ```bash

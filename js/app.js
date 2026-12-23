@@ -47,7 +47,7 @@ function countUp(from, to) {
   let shown = from;
   (function step() {
     if (!dive || dive.score !== to) return;
-    const k = Math.min(1, (performance.now() - t0) / 650), v = Math.round(from + (to - from) * (1 - (1 - k) ** 3));
+    const k = Math.min(1, (performance.now() - t0) / 1100), v = Math.round(from + (to - from) * (1 - (1 - k) ** 3));
     if (v !== shown) { shown = v; b.textContent = v.toLocaleString('en'); if (v % 3 === 0) sound.count(k); }
     if (k < 1) requestAnimationFrame(step); else { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   })();
@@ -140,9 +140,9 @@ async function finish(hit) {
   const mine = round;
   $('answer').blur();
   if (t) {
-    const startY = $('ask').getBoundingClientRect().bottom, i = TIERS.indexOf(t);
+    const height = $('ask').offsetHeight, i = TIERS.indexOf(t);
     screen('fall'); sound.dive(scene.seconds(t.metres));
-    await scene.sink(t.metres, hit.a, t.color, startY, n => { if (n < i) sound.line(n); });
+    await scene.sink(t.metres, hit.a, t.color, height, n => { if (n < i) sound.line(n); });
     if (round !== mine) return;
     t.id === 'gem' ? sound.gem() : sound.land(i);
     flash(t.color); scene.land(t, i); if (!calm) navigator.vibrate?.(20 + i * 12);

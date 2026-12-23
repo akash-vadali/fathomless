@@ -40,12 +40,13 @@ export function setDepth(d) { depth = d; fall = tag = lines = landed = null; anc
 export const watch = fn => { onFrame = fn; };
 export function clearLines() { lines = tag = landed = null; }
 
-const DUR = { 100: 2500, 150: 2700, 300: 3000, 600: 3500, 850: 4300, 1000: 4900 };
-export const seconds = metres => (still ? 400 : DUR[metres]) / 1000;
-export function sink(metres, label, color, startY, onLine) {
+// How long each fall takes, and the held breath on the line before the answer breaks.
+const DUR = { 100: 4000, 150: 4100, 300: 4300, 600: 5000, 850: 6000, 1000: 7000 }, HUSH = 320;
+export const seconds = metres => (still ? 400 : DUR[metres]) / 1000; // the rush of water fades out before the hush
+export function sink(metres, label, color, cardHeight, onLine) {
   lines = depth; lit = []; landed = null;
-  tag = { label: `“${label}”`, color, off: startY - anchor, x: 0, a: 0, t0: performance.now() };
-  splash(W / 2, startY, color, 26, 240); shake = still ? 0 : 5;
+  tag = { label: `“${label}”`, color, off: cardHeight, x: 0, a: 0, t0: performance.now() };
+  splash(W / 2, anchor + cardHeight + 10, color, 26, 240); shake = still ? 0 : 5;
   for (let i = 0; i < 16; i++) bubbles.push(bub((R() - .5) * 120, R() * 60));
   const last = TIERS.findIndex(t => t.metres === metres);
   return new Promise(done => { fall = { from: depth, to: depth + metres, t0: performance.now(), ms: seconds(metres) * 1000, last, onLine, done, off: tag.off }; });
@@ -59,8 +60,8 @@ export function land(t, i) {
   landed = { t, i, t0: performance.now() };
   if (!still) {
     shake = 6 + i * 3.4;
-    for (let k = 0; k < 40 + i * 14; k++) { const px = (R() - .5) * w; bits.push({ x: x + px, y: y + 22 + (R() - .5) * 30, vx: px * 2.6 + (R() - .5) * 180, vy: -R() * (190 + i * 40) + 40, s: P * (1 + Math.floor(R() * 3)), c: R() < .2 ? '#ffffff' : R() < .4 ? '#2a1f47' : t.color, life: .6 + R() * 1.1, max: 1.7, grav: 330 }); }
-    for (let k = 0; k <= (i > 3 ? 2 : i > 1 ? 1 : 0); k++) rings.push({ r: 10, v: 620 - k * 170, c: t.color, life: .8, wait: k * .11 });
+    for (let k = 0; k < 40 + i * 14; k++) { const px = (R() - .5) * w; bits.push({ x: x + px, y: y + 22 + (R() - .5) * 30, vx: px * 1.9 + (R() - .5) * 150, vy: -R() * (170 + i * 34) + 30, s: P * (1 + Math.floor(R() * 3)), c: R() < .2 ? '#ffffff' : R() < .4 ? '#2a1f47' : t.color, life: 1 + R() * 1.7, max: 2.7, grav: 150 }); }
+    for (let k = 0; k <= (i > 3 ? 2 : i > 1 ? 1 : 0); k++) rings.push({ r: 10, v: 430 - k * 90, c: t.color, life: 1.25, wait: k * .2 });
     for (let k = 0; k < 14 + i * 6; k++) bubbles.push(bub((R() - .5) * w * 1.3, R() * 30));
     if (t.id === 'gem') for (let k = 0; k < 130; k++) bits.push({ x: R() * W, y: -20 - R() * H * .9, vx: (R() - .5) * 30, vy: 130 + R() * 160, s: P * (1 + Math.floor(R() * 2)), c: ['#ffe14a', '#ffb04d', '#6df2c4', '#ffffff', '#b98cff'][k % 5], life: 3 + R() * 2.5, max: 9, grav: 0, flip: R() * 7 });
   }
@@ -101,20 +102,21 @@ function frame(now) {
   const dt = Math.min(.05, (now - prev) / 1000), t = still ? 0 : now / 1000, m = mode(); prev = now;
   const d0 = depth;
   if (fall) {
-    const k = clamp((now - fall.t0) / fall.ms), p = 3, e = k < .5 ? 2 ** (p - 1) * k ** p : 1 - (2 - 2 * k) ** p / 2;
+    const k0 = clamp((now - fall.t0) / fall.ms), k = k0 + .2 * k0 * (1 - k0), p = fall.to - fall.from < 200 ? 2.3 : 3, e = // speeds up a little sooner than it slows, so the last metres drift
+      k < .5 ? 2 ** (p - 1) * k ** p : 1 - (2 - 2 * k) ** p / 2;
     depth = fall.from + (fall.to - fall.from) * e;
     // The answer clings to the bottom of the card, then slips free as the gap between them opens.
     const free = Math.min(fall.off * 1.3, (fall.to - fall.from) * S);
     tag.off = fall.off * (1 - clamp((depth - fall.from) * S / Math.max(1, free)));
     anchor += (landY() - anchor) * Math.min(1, dt * Math.min(3.4, (now - fall.t0) / 260));
-    while (lit.length < fall.last + (k === 1) && depth >= lines + TIERS[lit.length].metres) { // the last line is lit by the landing
+    while (lit.length < fall.last + (now - fall.t0 >= fall.ms + HUSH) && depth >= lines + TIERS[lit.length].metres) { // the last line is lit by the landing
       const i = lit.length; lit.push(now); fall.onLine?.(i);
       if (!still) { shake = Math.max(shake, 2.5 + i * .7); const y = anchor + tag.off; for (let n = 0; n < 26; n++) bits.push({ x: W / 2 + (R() - .5) * Math.min(W, 560), y: y + (R() - .5) * 6, vx: (R() - .5) * 60, vy: -40 - R() * 150, s: P, c: TIERS[i].color, life: .3 + R() * .5, max: .8, grav: 0 }); }
     }
-    if (k === 1) { depth = fall.to; anchor = landY(); const f = fall; fall = null; f.done(); }
-  } else anchor += (target() - anchor) * (still ? 1 : 1 - Math.exp(-dt * 6));
+    if (k0 === 1) { depth = fall.to; if (still || now - fall.t0 > fall.ms + HUSH) { anchor = landY(); const f = fall; fall = null; f.done(); } else if (!still) shake = Math.max(shake, .5 + (now - fall.t0 - fall.ms) / HUSH * 2.2); }
+  } else anchor += (target() - anchor) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
   vel += ((dt ? (depth - d0) / dt : 0) - vel) * .3;
-  shake *= Math.exp(-dt * 7);
+  shake *= Math.exp(-dt * 5);
   const sx = shake > .3 ? (R() - .5) * shake * 2 : 0, sy = shake > .3 ? (R() - .5) * shake * 2 : 0;
   const y = d => anchor + (d - depth) * S, top = depth - anchor / S, bot = top + H / S, cx = W / 2, fy = anchor + (tag?.off || 0);
   onFrame(depth, y(lines ?? depth), fall !== null);
@@ -167,7 +169,7 @@ function frame(now) {
   if (lines !== null) TIERS.forEach((r, i) => {
     const ly = y(lines + r.metres), at = lit[i], half = Math.min(W / 2 - 10, 400), age = at ? (now - at) / 1000 : 0, hit = landed?.i === i;
     if (ly < -20 || ly > H + 20 || (resting && !at)) return;
-    const pulse = at ? Math.max(0, 1 - age * 1.8) : 0, a = at ? (resting && hit ? Math.max(0, .9 - age * .9) : .5 + pulse * .5) : .38;
+    const pulse = at ? Math.max(0, 1 - age * 1.1) : 0, a = at ? (resting && hit ? Math.max(0, .9 - age * .9) : .5 + pulse * .5) : .38;
     if (a <= 0) return; if (pulse) { g.fillStyle = rgba(r.color, pulse * .34); g.fillRect(-20, ly - 16 * pulse, W + 40, 32 * pulse); }
     g.fillStyle = at ? rgba(r.color, a) : `rgba(150,185,220,${a})`; const h = at ? 3 + pulse * 3 : 2;
     for (let x = -half; x < half; x += 12) g.fillRect(cx + x, ly - h / 2, 8, h);
@@ -181,16 +183,16 @@ function frame(now) {
   for (const b of bubbles) { b.d -= b.v * dt / S; const bx = cx + b.x + Math.sin(t * 4 + b.w) * 5, by = y(b.d), s = b.r * P; g.fillStyle = `rgba(200,235,255,${clamp(b.life) * .75})`; if (b.r === 1) g.fillRect(bx, by, P, P); else { g.fillRect(bx, by - s / 2, s, 2); g.fillRect(bx, by + s / 2 + 2, s, 2); g.fillRect(bx - 2, by - s / 2 + 2, 2, s); g.fillRect(bx + s, by - s / 2 + 2, 2, s); } }
   // The answer itself
   if (tag) {
-    const age = (now - tag.t0) / 1000, v = clamp(Math.abs(vel) / 420), pop = still ? 1 : age < .3 ? 1 + Math.sin(age / .3 * Math.PI) * .22 : 1;
-    if (!still) { tag.a = Math.sin(age * 3.1) * (.05 + v * .1); tag.x = Math.sin(age * 2.2) * (6 + v * 16); }
+    const hush = fall ? clamp((now - fall.t0 - fall.ms) / HUSH) : 0, age = (now - tag.t0) / 1000, v = clamp(Math.abs(vel) / 420), pop = still ? 1 : age < .3 ? 1 + Math.sin(age / .3 * Math.PI) * .22 : 1;
+    if (!still) { tag.a = Math.sin(age * 2.1) * (.05 + v * .09); tag.x = Math.sin(age * 1.5) * (7 + v * 18); }
     let s = tag.label, size = 29; g.font = `${size}px Px,monospace`; while (g.measureText(s).width > W - 96 && size > 19) g.font = `${--size}px Px,monospace`; while (g.measureText(s).width > W - 96) s = s.slice(0, -3) + '…”';
     const w = g.measureText(s).width + 64, h = 46; tag.w = w;
-    g.save(); g.translate(cx + tag.x, fy + 22); g.rotate(tag.a); g.scale(pop * (1 - v * .05), pop * (1 + v * .1)); notched(-w / 2, -h / 2, w, h); g.fillStyle = '#1c1533'; g.shadowColor = tag.color; g.shadowBlur = 18 + v * 14; g.fill(); g.shadowBlur = 0;
+    g.save(); g.translate(cx + tag.x, fy + 22); g.rotate(tag.a); g.scale(pop * (1 - v * .05) * (1 + hush * .09), pop * (1 + v * .1) * (1 + hush * .09)); notched(-w / 2, -h / 2, w, h); g.fillStyle = '#1c1533'; g.shadowColor = tag.color; g.shadowBlur = 18 + v * 14 + hush * 40; g.fill(); g.shadowBlur = 0;
     text(s, -12, 1, size, tag.color, 'center', 10); text('▼', w / 2 - 22, 1 + Math.sin(t * 12) * 3 * v, 21, tag.color, 'center'); g.restore();
   }
   // Banner creature
   if (landed) {
-    const age = (now - landed.t0) / 1000, k = still ? 1 : clamp(age / .4), e = 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2, im = sprite(landed.t.id), z = (H < 560 ? 3 : 5) * Math.max(.05, e), by = landY() - (H < 560 ? 58 : 92) + Math.sin(t * 2) * 5;
+    const age = (now - landed.t0) / 1000, k = still ? 1 : clamp(age / .75), e = 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2, im = sprite(landed.t.id), z = (H < 560 ? 3 : 5) * Math.max(.05, e), by = landY() - (H < 560 ? 58 : 92) + Math.sin(t * 2) * 5;
     if (landed.t.id === 'gem' && !still) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + t * .35; g.fillStyle = `rgba(255,216,74,${.1 + .05 * Math.sin(t * 3 + i)})`; g.beginPath(); g.moveTo(cx, by); g.lineTo(cx + Math.cos(a) * 460, by + Math.sin(a) * 460); g.lineTo(cx + Math.cos(a + .2) * 460, by + Math.sin(a + .2) * 460); g.fill(); }
     glow(cx, by - 14, 96 * e, landed.t.color, .36); draw(im, cx, by, z, false, clamp(age * 8));
     if (!narrow) text('YOU', W - 74, landY(), 18, '#ffb04d', 'right'); g.fillStyle = '#ffb04d'; g.fillRect(W - (narrow ? 34 : 70), landY() - 1, narrow ? 18 : 54, 2); g.fillRect(W - 12, landY() - 6, 12, 12);

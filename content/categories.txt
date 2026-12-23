@@ -1,0 +1,564 @@
+# One category per line under a subject:  what to name | the rule for what counts
+# The id is made from the first part. The game shows "Name " + the first part.
+
+[Animals]
+a mammal | Any living species or everyday name for a mammal.
+a bird | Any living bird, by species or everyday group name.
+a species of shark | Living sharks, by common name.
+an insect | Any insect, by common name. Spiders do not count.
+a reptile | Any living reptile, by common name.
+an amphibian | Frogs, toads, salamanders, newts and caecilians.
+a freshwater fish | Fish that live in rivers or lakes for at least part of their lives.
+a saltwater fish | Fish that live in the sea.
+a dinosaur | Any named dinosaur genus. Pterosaurs and marine reptiles do not count.
+an extinct animal that is not a dinosaur | Any species or genus that has died out.
+a breed of cat | Breeds recognised by a major cat registry.
+a breed of horse or pony | Any established breed.
+a breed of cattle | Any established breed of cow.
+an animal native to Australia | Animals that live there naturally, not ones people brought.
+an animal that lives in Africa | Wild animals native to the continent.
+an animal native to South America | Wild animals native to the continent.
+a marsupial | Any living marsupial.
+a primate | Apes, monkeys, lemurs and their relatives.
+a rodent | Any living rodent.
+a snake | Any living snake, by common name.
+a bird of prey | Hawks, eagles, owls, falcons, vultures and similar.
+a flightless bird | Living or extinct birds that cannot fly.
+a bird that lives by the sea | Seabirds and shorebirds.
+a crustacean | Crabs, shrimp, barnacles and their relatives.
+an animal that hibernates | Animals that spend winter in a long dormant state.
+a venomous animal | It injects venom by bite, sting or spine.
+a butterfly or moth | Any species, by common name.
+a spider or other arachnid | Spiders, scorpions, mites, ticks and relatives.
+a species of whale or dolphin | Any living whale, dolphin or porpoise.
+a word for a group of animals | Collective nouns such as those for lions or geese.
+the word for a baby animal | A name for a young animal of any kind.
+an animal sound | A word for a noise an animal makes.
+a big cat or wild cat | Any wild species of the cat family.
+
+[Plants]
+a tree | Any kind of tree, by common name.
+a flower | Any flowering plant grown or known for its blooms.
+a herb used in cooking | Leaves or stems used to flavour food.
+a spice | Dried seeds, bark, roots or fruit used to flavour food.
+a houseplant | Plants commonly grown indoors.
+a poisonous plant | Plants that can seriously harm people if eaten or touched.
+a mushroom or fungus | Any named fungus, edible or not.
+a type of berry | Fruits commonly called berries.
+a variety of apple | Named apple cultivars.
+a variety of grape | Named grapes for eating or wine.
+a type of cactus or succulent | Any named kind.
+a type of nut | Anything commonly sold or eaten as a nut.
+a part of a plant | Any named structure of a plant or flower.
+a grain or cereal crop | Plants grown for edible grain, including pseudo-grains.
+
+[Food and drink]
+a fruit | Anything normally eaten as a fruit.
+a vegetable | Anything normally cooked or served as a vegetable.
+a shape of pasta | Any named pasta shape.
+a type of bread | Any named bread from any country.
+a dessert | Any named sweet course.
+a cake | Any named kind of cake.
+a pastry | Any named baked item made with pastry dough.
+a sauce | Any named sauce or condiment.
+a soup or stew | Any named dish.
+a sandwich | Any named sandwich.
+a pizza topping | Anything commonly put on a pizza.
+a type of sausage | Any named sausage.
+a cut of beef | Any named butcher's cut.
+a breakfast food | Dishes or items commonly eaten at breakfast.
+a breakfast cereal | Brand names from any country.
+a chocolate bar | Brand names from any country.
+an ice cream flavour | Flavours sold in shops or parlours.
+a type of coffee drink | Drinks made with coffee.
+a type of tea | Leaf teas, blends or herbal teas.
+a cocktail | Any named mixed drink with alcohol.
+a brand of beer | Any beer brand from any country.
+a style of beer | Kinds of beer, not brands.
+a type of wine | Styles, regions or grapes used as a wine's name.
+an Italian dish | Dishes from Italy.
+a French dish | Dishes from France.
+a Spanish dish | Dishes from Spain.
+a Mexican dish | Dishes from Mexico.
+an Indian dish | Dishes from the Indian subcontinent.
+a Japanese dish | Dishes from Japan.
+a Chinese dish | Dishes from China or Chinese restaurants.
+a Middle Eastern dish | Dishes from the Middle East.
+a type of dumpling | Filled or unfilled dumplings from any country.
+a way of cooking food | Any cooking method.
+a fast food chain | Any chain, past or present.
+a chilli pepper | Any named variety.
+a type of salad | Any named salad.
+
+[Geography]
+a country in Europe | UN members and Vatican City with land in Europe.
+a country in Asia | UN members with land in Asia.
+a country in North America | Includes Central America and the Caribbean.
+a capital city | The capital of any UN member state.
+a US state | Any of the 50 states.
+a US state capital | Any of the 50 state capitals.
+a city in the United States | Any city with over 100,000 people.
+a city in the United Kingdom | Places with official city status.
+a city in Germany | Any city in Germany.
+a city in Italy | Any city or well-known town in Italy.
+a city in India | Any city in India with over 100,000 people.
+a city in Japan | Any place with city status in Japan.
+a city in Canada | Any city or large town in Canada.
+a river | Any named river in the world.
+a mountain | Any named mountain or volcano.
+a mountain range | Any named range.
+a volcano | Active, dormant or extinct.
+a lake | Any named natural or artificial lake.
+a sea | Any named sea, including inland ones.
+a desert | Any named desert.
+an island | Any named island. Island countries count.
+a Greek island | Any named island belonging to Greece.
+a Caribbean island | Any named island in the Caribbean.
+a landlocked country | Countries with no sea coast.
+a country with a coast on the Mediterranean | Countries that touch the Mediterranean Sea.
+an island country | Countries entirely on islands.
+a country with red in its flag | National flags of UN members.
+a country with a star on its flag | National flags of UN members.
+a country with an animal on its flag | Includes flags where the animal is in a coat of arms.
+a country ending in "land" | English names of countries, past or present.
+a monarchy | Countries that have a monarch as head of state today.
+a country that no longer exists | Former countries and empires.
+a county in England | Historic or ceremonial counties.
+a county in Ireland | Any of the 32 traditional counties.
+a Canadian province or territory | Any of the 13.
+a German state | Any of the 16, in English or German.
+a prefecture of Japan | Any of the 47.
+a state of India | States and union territories.
+a Swiss canton | Any of the 26.
+a waterfall | Any named waterfall.
+a national park | Any national park in the world.
+a former name of a city or country | An old official name that has since changed.
+a strait, channel or canal | Any named one in the world.
+a London Underground station | Any station open today.
+
+[Landmarks]
+a famous building | Any building widely known by name.
+a skyscraper | Any building over 150 metres tall.
+a castle | Any real castle in the world.
+a cathedral | Any real cathedral in the world.
+a bridge | Any named bridge in the world.
+a museum or art gallery | Any real museum or gallery.
+a stadium or arena | Any named sports venue.
+an ancient ruin or site | Real archaeological sites.
+a theme park | Any theme or amusement park.
+an airport | Any airport by name, code or city name in common use.
+a university | Any real university.
+
+[Science]
+a planet, dwarf planet or moon | In our solar system.
+a constellation | Any of the 88 official constellations.
+a star | Any star known by a proper name.
+a space mission or spacecraft | Real ones, crewed or not.
+a gemstone | Any mineral or material used as a gem.
+a mineral | Any named mineral.
+a type of rock | Any named kind of rock.
+a metal or alloy | Any metallic element or alloy.
+a unit of measurement | Any unit, modern or historic.
+a branch of science | Any named field of scientific study.
+an "-ology" | A real field of study ending in -ology.
+a famous scientist | Real scientists, past or present.
+an inventor | Real people known for an invention.
+a scientific law, effect or principle | Any named one.
+a chemical compound | Any compound by common or chemical name.
+an acid | Any named acid.
+a gas | Any substance that is a gas at room temperature.
+a particle in physics | Elementary or composite particles.
+a type of cloud | Any named cloud type or formation.
+a named wind | Local winds with their own name.
+a geological period, era or epoch | Any named span of geological time.
+a scientific instrument | Tools used to measure or observe.
+a hurricane or cyclone | Storms that were given a name.
+a Nobel Prize winner in science | Physics, chemistry or medicine.
+
+[Anatomy]
+an organ of the human body | Any structure counted as an organ.
+a muscle | Any named muscle in the human body.
+a part of the eye or ear | Any named structure of either.
+a part of the brain or nervous system | Any named structure.
+a hormone | Any hormone found in the human body.
+a vitamin or mineral the body needs | Essential nutrients, by any common name.
+a disease or illness | Any named medical condition.
+a phobia | Any recorded phobia, by name or by what is feared.
+a medical specialty | Any branch of medicine or type of doctor.
+
+[Mathematics]
+a shape | Any two- or three-dimensional geometric shape.
+a mathematician | Real people, past or present.
+a mathematical term | Any term taught in school or university maths.
+a prime number under 500 | Whole numbers divisible only by one and themselves.
+a square number under 2,500 | Whole numbers multiplied by themselves.
+
+[Computing]
+a programming language | Any real programming language.
+a video game console | Home or handheld, past or present.
+a computer company | Hardware or software companies.
+a website | Any well-known website, past or present.
+a social network or messaging app | Past or present.
+a file extension | Any real file type ending.
+an operating system | Any real operating system or named version.
+a keyboard key | Any key found on a computer keyboard.
+a computer part or accessory | Hardware inside or attached to a computer.
+an internet meme | Memes known by name.
+a font or typeface | Any named typeface.
+
+[Video games]
+a video game series | Any series with at least two games.
+a video game character | Any named character from a video game.
+a Pokémon | Any Pokémon species.
+a Nintendo character | Characters from Nintendo games.
+a Super Mario enemy, item or character | From any Mario game.
+a fighting game character | Playable characters from fighting games.
+a racing video game | Any racing game or series.
+a block, item or mob in Minecraft | Anything in the standard game.
+
+[Games and toys]
+a board game | Any published or traditional board game.
+a card game | Games played with standard or special cards.
+a chess term or opening | Any piece, move, opening or term.
+a toy or toy brand | Any toy, past or present.
+a property or square on a Monopoly board | Any English-language edition's standard London or US board.
+a casino game | Games played for money in casinos.
+a yoga pose | English or Sanskrit names.
+a knot | Any named knot, bend or hitch.
+a role-playing game class, race or monster | From Dungeons and Dragons.
+
+[Film]
+a Pixar film | Feature films made by Pixar.
+a Disney animated film | Feature films from Walt Disney Animation Studios.
+an animated film not by Disney or Pixar | Any feature-length animation.
+a film that won Best Picture | Winners of the Academy Award.
+a James Bond film | Official films and the two unofficial ones.
+a superhero film | Any film about superheroes.
+a horror film | Any feature film usually described as horror.
+a science fiction film | Any feature film usually described as science fiction.
+a Western film | Any feature film usually described as a Western.
+a musical film | Films where characters sing.
+a film with a number in the title | Digits or words, not just sequel numbers.
+a film with a colour in the title | Any colour word in the title.
+a film with an animal in the title | Any animal word in the title.
+a film with a one-word title | A single word, ignoring no other words.
+a Christmas film | Films set at or about Christmas.
+a film directed by Steven Spielberg | Feature films he directed.
+a film directed by Alfred Hitchcock | Feature films he directed.
+a film with Tom Hanks | Feature films he acted in or voiced.
+a film with Leonardo DiCaprio | Feature films he acted in.
+a film from Studio Ghibli | Feature films from the studio.
+a film director | Real directors, past or present.
+an actor who won an Oscar | Winners in any acting category.
+a Star Wars character | From any film or series.
+a Marvel character | From comics, films or series.
+a DC character | From comics, films or series.
+a Harry Potter character | From the books or films.
+a Disney villain | From any Disney film.
+a film genre | Any recognised genre or subgenre.
+
+[Television]
+a sitcom | Any situation comedy, from any country.
+a TV drama | Any scripted drama series.
+an animated TV series | For children or adults.
+a children's TV show | Any show made for children.
+a reality or competition show | Any unscripted series.
+a game show or quiz show | From any country.
+a detective or crime series | Any scripted crime series.
+a character from The Simpsons | Any named character.
+a character from Game of Thrones | Any named character from the show.
+a fictional town or city | From television, film, books or games.
+a British TV show | Any series first made in the United Kingdom.
+a character from SpongeBob SquarePants | Any named character.
+a Muppet or Sesame Street character | Any named character.
+
+[Music]
+a band | Any real band with two or more members.
+a solo singer | Real singers, past or present.
+a rapper | Real rappers, past or present.
+a composer of classical music | Real composers, past or present.
+a song by The Beatles | Songs they officially released.
+a song by Queen | Songs they officially released.
+a song by Taylor Swift | Songs she officially released.
+a song by Michael Jackson | Solo songs he released.
+a song by ABBA | Songs they officially released.
+a music genre | Any recognised genre or subgenre.
+a dance | Any named dance or dance style.
+a musical | Stage musicals from anywhere.
+an opera | Any opera by any composer.
+a ballet | Any named ballet.
+a Christmas song or carol | Any song tied to Christmas.
+a nursery rhyme or children's song | Traditional or modern.
+a string instrument | Played by plucking, bowing or striking strings.
+a percussion instrument | Played by hitting, shaking or scraping.
+a song with a girl's or woman's name in the title | A first name has to be in the title.
+a song with a colour in the title | Any colour word in the title.
+a boy band or girl group | Past or present.
+a K-pop group or artist | Past or present.
+a jazz musician | Real musicians, past or present.
+a country singer | Real singers, past or present.
+a music festival | Any real festival, past or present.
+a country that has won Eurovision | Winners of the Eurovision Song Contest.
+
+[Literature]
+a novel | Any published novel.
+an author | Any published author, past or present.
+a poet | Any published poet, past or present.
+a playwright | Real playwrights, past or present.
+a children's book | Any book written for children.
+a book by Charles Dickens | Novels, novellas and collections.
+a book by Agatha Christie | Novels, collections and plays.
+a book by Stephen King | Novels, novellas and collections.
+a book by Roald Dahl | Any published book.
+a character from Shakespeare | Any named character from the plays.
+a fictional detective | From books, film or television.
+a fairy tale | Any traditional or literary fairy tale.
+a book of the Bible | From any main Christian canon.
+a literary genre or form | Any recognised kind of writing.
+a figure of speech or literary device | Any named technique.
+a comic book or graphic novel | Any published title.
+a manga or anime series | Any published or broadcast series.
+a book with a number in the title | Digits or words.
+a fictional place from a book | Lands, towns or houses.
+a winner of the Nobel Prize in Literature | Any laureate.
+a magazine or newspaper | Real titles, past or present.
+
+[Art and design]
+a painter | Real painters, past or present.
+a famous painting | Paintings known by title.
+an art movement or style | Any recognised one.
+a colour | Any named colour.
+a shade of blue | Any named blue.
+a shade of red or pink | Any named red or pink.
+an architect | Real architects, past or present.
+an architectural style or term | Any named style or part of a building.
+an art supply | Materials or tools for making art.
+
+[History]
+a US president | Anyone who has held the office.
+a British prime minister | Anyone who has held the office.
+a king or queen of England or Britain | Any monarch, with or without the number.
+a Roman emperor | Any recognised emperor.
+an Egyptian pharaoh or queen | Any ruler or royal known by name.
+a Russian or Soviet leader | Tsars, general secretaries and presidents.
+an explorer | Real people known for exploration.
+a battle | Any named battle in history.
+a war | Any named war or conflict.
+an ancient civilisation or people | Any recognised one.
+a historic empire or dynasty | Any recognised one.
+a revolution or rebellion | Any named one.
+a famous ship | Real ships known by name.
+a pirate | Real pirates, buccaneers or privateers.
+a US vice president | Anyone who has held the office.
+a US first lady | Anyone who has held the role.
+a military leader | Real commanders, past or present.
+a historic treaty or document | Any named one.
+a weapon from before 1800 | Any kind of weapon in use by then.
+an astronaut or cosmonaut | Anyone who has flown in space.
+a philosopher | Real philosophers, past or present.
+a Nobel Peace Prize winner | People or organisations.
+an ancient Greek person | Real people, not myths.
+a saint | Any saint recognised by a church.
+a pope | Papal names, with or without the number.
+
+[Mythology and religion]
+a Norse god or figure | From Norse mythology.
+an Egyptian god or goddess | From ancient Egypt.
+a Roman god or goddess | Roman names only.
+a Hindu god or figure | From Hindu tradition.
+a person from the Bible | Any named person.
+a mythical creature | From the myths or folklore of any culture.
+a legendary place | Places from myth or legend.
+a figure from the legend of King Arthur | Any named character or object.
+a religion or denomination | Any recognised one.
+a religious festival or holy day | From any faith.
+a ghost, monster or cryptid | From folklore or modern legend.
+a tarot card | Any card in a standard tarot deck.
+
+[Sport]
+an Olympic sport | Any sport ever on the Summer or Winter programme.
+a winter sport | Any sport done on snow or ice.
+a martial art or combat sport | Any recognised one.
+a water sport | Any sport done in or on water.
+an athletics event | Track, field or road events.
+a swimming stroke or diving term | Any named one.
+a football club in England | Men's or women's clubs at any level.
+a football club outside England | Any professional club in the world.
+a country that has played in a men's football World Cup | Finals tournaments only.
+a footballer | Real players, past or present.
+an NFL team | Current or former names.
+an NBA team | Current or former names.
+a Major League Baseball team | Current or former names.
+an NHL team | Current or former names.
+a basketball player | Real players, past or present.
+a tennis player | Real players, past or present.
+a golfer | Real players, past or present.
+a boxer or mixed martial artist | Real fighters, past or present.
+a Formula One driver | Anyone who has raced in a championship Grand Prix.
+a Formula One circuit | Any track that has hosted a championship race.
+a cricketer | Real players, past or present.
+a cricket term or fielding position | Any named one.
+a wrestler | Professional wrestlers, past or present.
+an Olympic host city | Summer or Winter Games.
+an Olympic medallist | Real athletes from any Games.
+a sports brand | Companies known for sports goods.
+a piece of sports equipment | Anything used to play a sport.
+a sport with no ball | The sport must not use any kind of ball.
+
+[Everyday things]
+something you find in a kitchen | Objects, appliances or tools.
+something you find in a bathroom | Objects or fittings.
+a piece of furniture | Any named kind.
+an item of clothing | Any named garment.
+a type of hat | Any named headwear.
+a type of shoe | Any named footwear.
+a type of bag | Any named kind.
+a hairstyle or facial hair style | Any named one.
+a piece of jewellery | Any named kind.
+a tool | Hand or power tools.
+something made of glass | Objects usually made of glass.
+something made of paper | Objects usually made of paper.
+something with wheels | Anything that has wheels as a normal part.
+something with teeth | Living things or objects.
+something with a screen | Any kind of screen.
+something that has layers | Physical or figurative layers.
+something that flies | Living things or objects.
+something that melts | Things that melt in normal life or industry.
+something with stripes | Living things or objects.
+something with strings | Any kind of string.
+something with a tail | Living things or objects.
+something you find at the beach | Natural or man-made.
+something you find in a classroom | Objects or equipment.
+something you take camping | Useful items for a camping trip.
+something people collect | Things people commonly collect as a hobby.
+something that comes in pairs | Things normally found or sold in twos.
+something you can ride | Animals, vehicles or anything else.
+a type of chair or seat | Any named kind.
+a type of knife, sword or blade | Any named kind.
+a fastener | Anything used to join two things.
+a cosmetic or make-up item | Any named kind.
+a type of fabric pattern | Any named pattern or print.
+a hobby | Any activity people do for fun.
+
+[Transport]
+a car brand | Any car maker, past or present.
+a car model | Any named production model.
+a type of car or body style | Kinds of car, not brands.
+a type of boat or ship | Any named kind.
+an aircraft | Kinds or named models.
+an airline | Any airline, past or present.
+a motorcycle or bicycle brand | Past or present.
+a part of a car | Any named part.
+a part of a ship | Any named part.
+a part of an aircraft | Any named part.
+a part of a bicycle | Any named part.
+a way to travel | Any means of getting from place to place.
+
+[Work and money]
+a job | Any paid occupation.
+a job that no longer exists or is very rare | Occupations from the past.
+a currency | Any currency in use today or in the past.
+a company in the Fortune 500 | On the list in any year.
+a clothing brand | Any brand, past or present.
+a luxury brand | Fashion, watches, cars or similar.
+a shop or supermarket chain | Any chain, past or present.
+a company named after a person | A founder's or other real person's name.
+a brand that became an everyday word | A trade name people use for any version.
+a slang word for money | In any English-speaking country.
+a military rank | From any branch or country.
+a cartoon or brand mascot | Characters used to sell something.
+
+[Language]
+a language | Any language, living or dead.
+a language spoken in India | Any living language of India.
+a language spoken in Africa | Any language native to the continent.
+an alphabet or writing system | Any named one.
+a letter of the Greek alphabet | Any of the 24.
+a punctuation mark or symbol | Any named one.
+a word in the NATO phonetic alphabet | Any of the 26.
+a way to say hello | In any language.
+a way to say thank you | In any language.
+a word that is a palindrome | English words of three letters or more.
+a word with no a, e, i, o or u | English dictionary words.
+a word ending in "ough" | English dictionary words.
+a word starting with "kn" | English dictionary words.
+a word containing "zz" | English dictionary words.
+a word with a Q that is not followed by U | Words found in a major English dictionary.
+a word borrowed from Japanese | Words used in English.
+a word borrowed from French | Words used in English.
+a word that sounds like what it means | Onomatopoeic English words.
+a proverb or saying | Any common English one.
+an idiom with an animal in it | Any common English phrase.
+a compound word with "water" in it | Water at either end.
+a compound word with "fire" in it | Fire at either end.
+a word for happy | Synonyms.
+a word for big | Synonyms.
+a word for angry | Synonyms.
+a word for a fool | Insults and synonyms, nothing offensive about a group.
+an abbreviation or acronym | Any widely used one.
+a word made of two joined words | Portmanteaus such as brunch.
+
+[People and names]
+a boy's name | Any given name used for boys.
+a girl's name | Any given name used for girls.
+a name used for any gender | Commonly given to more than one gender.
+a first name that is also a flower or plant | Used as a real given name.
+a first name that is also a place | Used as a real given name.
+a famous person called John or Jon | Real people, first name or stage name.
+a famous person called David | Real people, first name or stage name.
+a famous pair or duo | Real or fictional.
+a famous group of three | Real or fictional.
+a relative | Any word for a member of a family.
+a nationality or people | Words for people from a place.
+a comedian | Real comedians, past or present.
+a famous chef or cook | Real people, past or present.
+a fashion designer | Real people, past or present.
+a person on a banknote | Real people on any country's notes, past or present.
+
+[Time and occasions]
+a public holiday or celebration | From any country.
+a star sign or Chinese zodiac animal | Western or Chinese.
+something linked to Christmas | Objects, characters or customs.
+something linked to Halloween | Objects, characters or customs.
+something at a wedding | People, objects or customs.
+
+[Mind and feelings]
+an emotion | Any named feeling.
+a personality trait | Any adjective for character.
+
+[Geography]
+a city in France | Any city or well-known town in France.
+a city in Spain | Any city in Spain.
+a city in China | Any city in mainland China, Hong Kong or Macau.
+a city in Brazil | Any city in Brazil with over 100,000 people.
+a bay or gulf | Any named one in the world.
+
+[Food and drink]
+a soft drink | Brand names from any country.
+a type of seafood | Fish, shellfish and other sea animals people eat.
+
+[Film]
+a romantic comedy | Any feature film usually described as one.
+a war film | Any feature film mainly about war.
+
+[Television]
+a Star Trek character, species or ship | From any series or film.
+a science fiction or fantasy series | Any scripted series in either genre.
+
+[Music]
+a song by Madonna | Songs she officially released.
+
+[Literature]
+a book by Dr. Seuss | Any published book.
+
+[Video games]
+an arcade game | Coin-operated games from any era.
+
+[Computing]
+a web browser or search engine | Past or present.
+
+[People and names]
+a common surname | From any country.
+
+[Animals]
+a breed of sheep | Any established breed.
