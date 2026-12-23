@@ -65,7 +65,10 @@ h1 i:nth-child(4),h1 i:nth-child(8){animation:bob 3.4s ease-in-out infinite,buzz
 .lead{margin-top:12px;font-size:clamp(19px,3.4vw,23px);color:#fff;letter-spacing:.04em;text-shadow:0 1px 0 #5a1c62,0 0 10px #7a1f8f,0 0 20px #7a1f8f}
 .dock{width:min(100%,640px);margin:auto auto 0;padding:14px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .dock .big{width:100%;min-height:76px;font-size:32px}
-#best{color:var(--gold)}#judge{color:var(--cyan)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modes .big{padding:8px 6px;line-height:1.05;white-space:nowrap}.modes small{display:block;font-size:18px;letter-spacing:.08em;color:#a9c8e4;text-shadow:none}
+#seven{border-color:var(--pink);box-shadow:0 0 8px #ff5ac888,0 0 26px #ff5ac844,inset 0 0 14px #ff5ac822,inset 0 0 0 3px var(--ink);animation-name:hum7}#seven i{color:var(--pink)}
+@keyframes hum7{50%{box-shadow:0 0 12px #ff5ac8aa,0 0 46px #ff5ac866,inset 0 0 22px #ff5ac833,inset 0 0 0 3px var(--ink)}}
+#best{color:var(--gold);display:flex;flex-wrap:wrap;gap:0 22px}#best span{white-space:nowrap}#judge{color:var(--cyan)}
 #best:empty,#judge:empty{display:none}
 #fade{display:none;position:fixed;left:0;right:0;bottom:0;height:42%;z-index:1;background:linear-gradient(#060b1800,#060b18f2 55%)}
 body[data-screen=home] #fade{display:block}
@@ -145,7 +148,7 @@ h3{margin:32px 0 10px;font-size:23px;letter-spacing:.1em;color:var(--cyan)}
 #log summary b{font-weight:400;font-size:26px;color:#fff;overflow-wrap:anywhere}#log summary strong{font-weight:400;font-size:26px;color:var(--t);white-space:nowrap}
 #log .q{color:var(--dim)}#log .n{color:var(--t);text-transform:uppercase;text-align:right}
 #log .all{padding:10px 0 4px;color:#ccdaee}#log .all p{margin-bottom:8px;line-height:1.2}#log .all b{font-weight:400;text-transform:uppercase}
-@media(max-width:560px){.panel{min-width:96px;padding:7px 12px 6px}.panel b{font-size:29px}#pips i{width:12px;height:12px}#s-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#drop{padding:0 14px}.sub{letter-spacing:.14em}.big{padding:0 18px}#clock{flex-basis:52px;height:52px}}
+@media(max-width:560px){.modes{gap:10px}.modes .big{font-size:27px;letter-spacing:.05em}.panel{min-width:96px;padding:7px 12px 6px}.panel b{font-size:29px}#pips i{width:12px;height:12px}#s-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#drop{padding:0 14px}.sub{letter-spacing:.14em}.big{padding:0 18px}#clock{flex-basis:52px;height:52px}}
 @media(max-height:560px){#end,#sound{top:8px}#end{left:max(138px,calc(50vw - 290px))}#sound{right:max(138px,calc(50vw - 290px))}.card{padding:10px 16px}#prompt{font-size:27px;margin:4px 0}#rule{font-size:18px}#form{padding-top:14px;padding-bottom:14px}#next{top:calc(var(--vh) - 70px)}.big{min-height:52px}#r-tier{font-size:42px}#r-answer{margin-top:4px;font-size:24px}#r-gain{margin-top:2px;font-size:22px}#r-note{margin-top:0}.sky{flex-basis:46%;padding:10px 12px 0}h1{font-size:clamp(60px,12vw,92px)}.sub{margin-top:10px;font-size:22px}.lead{display:none}.dock .big{min-height:56px;font-size:28px}.dock{padding-bottom:14px}}
 @media(max-height:560px) and (max-width:560px){#end,body:not([data-screen=home]):not([data-screen=summary]) #sound{display:none!important}}
 body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}body.calm #flash{display:none}

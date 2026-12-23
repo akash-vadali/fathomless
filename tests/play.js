@@ -34,10 +34,22 @@ const T = {
     const box = await k.evaluate(() => ['#ask', '.entry', '#hud'].map(i => { const r = document.querySelector(i).getBoundingClientRect(); return [r.top, r.bottom]; }));
     ok('phone with keyboard open: nothing overlaps', box[2][1] <= box[0][0] + 6 && box[0][1] < box[1][0] && box[1][1] <= 381, JSON.stringify(box)); if (shots) await k.screenshot({ path: shots + '/keyboard.png' });
   },
+  async seven(b) { // the short mode: exactly 7 prompts, its own best, and it can be resumed
+    const p = await open(b); await p.click('#seven'); const seen = []; let score = 0;
+    for (let i = 0; i < 7; i++) {
+      await ready(p); if (i === 0) ok('shows prompt 1 of 7', (await p.textContent('#label')) === 'prompt 1 of 7' && (await p.locator('#pips i').count()) === 7);
+      const c = await cat(p); seen.push(c.id); const a = c.answers.find(a => a.t === (i % 2 ? 'rare' : 'gem')); score += i % 2 ? 60 : 100; await say(p, a.a); await p.waitForSelector('#next:visible');
+      if (i === 2) { await p.reload(); await p.waitForSelector('#seven:enabled'); ok('a short dive resumes where it was', (await p.textContent('#resume')) === 'RESUME PROMPT 4 OF 7'); await p.click('#resume'); }
+      else { ok(`button after prompt ${i + 1}`, (await p.textContent('#next')).startsWith(i < 6 ? 'GO DEEPER' : 'SEE YOUR DIVE')); await p.click('#next'); }
+    }
+    ok('ends by itself after 7', await p.isVisible('#summary') && (await p.textContent('#s-title')) === (score * 10).toLocaleString('en') + 'm' && (await p.textContent('#s-stats')).includes(`${score}/700`), score); ok('7 different categories', new Set(seen).size === 7);
+    if (shots) await p.screenshot({ path: shots + '/seven.png' });
+    await p.reload(); await p.waitForSelector('#seven:enabled'); const best = await p.textContent('#best'); ok('its best is kept apart from endless', best.includes('best 7 prompts ' + (score * 10).toLocaleString('en')) && !best.includes('endless') && !(await p.isVisible('#resume'))); ok('no page errors', !p.errs.length, p.errs.join());
+  },
   async judge(b) { // run against play.py with a model attached
     const p = await open(b); await p.waitForFunction(() => document.querySelector('#judge').textContent); await p.click('#start'); await ready(p);
     await say(p, 'Quibblefrond'); await p.waitForFunction(() => document.body.dataset.screen === 'result' || /Qwen says no/.test(document.querySelector('#msg').textContent), null, { timeout: 25000 });
     ok('unlisted answer goes to the judge', true, await p.evaluate(() => document.body.dataset.screen === 'result' ? document.querySelector('#r-tier').textContent + ' / ' + document.querySelector('#r-note').textContent : document.querySelector('#msg').textContent)); ok('no page errors', !p.errs.length, p.errs.join());
   },
 };
-(async () => { const b = await chromium.launch(); for (const k of only ? [only] : ['rounds', 'paths']) await T[k](b); await b.close(); process.exit(bad ? 1 : 0); })().catch(e => { console.log('FAIL', e.message.slice(0, 400)); process.exit(1); });
+(async () => { const b = await chromium.launch(); for (const k of only ? [only] : ['rounds', 'paths', 'seven']) await T[k](b); await b.close(); process.exit(bad ? 1 : 0); })().catch(e => { console.log('FAIL', e.message.slice(0, 400)); process.exit(1); });

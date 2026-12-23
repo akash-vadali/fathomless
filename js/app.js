@@ -34,8 +34,8 @@ scene.watch((d, startY, moving) => {
 });
 
 function pips() {
-  const last = dive.log.slice(-6);
-  $('pips').replaceChildren(...last.map(r => { const i = el('i'); i.style.background = r.t ? tier(r.t).color : '#3a4660'; return i; }), el('i', null, 'now'));
+  const last = dive.limit ? dive.log : dive.log.slice(-6), left = dive.limit ? Math.max(0, dive.limit - dive.log.length - 1) : 0;
+  $('pips').replaceChildren(...last.map(r => { const i = el('i'); i.style.background = r.t ? tier(r.t).color : '#3a4660'; return i; }), ...(dive.limit && dive.log.length >= dive.limit ? [] : [el('i', null, 'now')]), ...Array.from({ length: left }, () => el('i')));
 }
 function flash(color) {
   body.style.setProperty('--t', color);
@@ -53,16 +53,21 @@ function countUp(from, to) {
   })();
 }
 
+// Two ways to play. Each keeps its own personal best.
+const SHORT = 7;
+const bestKey = () => dive.limit ? 'best7' : 'best';
+
 function showHome() {
   screen('home'); body.classList.remove('intro'); scene.setDepth(0);
-  const best = store.get('best'), saved = store.get('dive');
-  $('best').textContent = best ? `★ deepest dive ${m(best.depth)}, ${best.rounds} ${best.rounds === 1 ? 'prompt' : 'prompts'}` : '';
-  $('resume').hidden = !saved;
-  if (saved) $('resume').textContent = `RESUME AT ${m(saved.depth)}`;
+  const best = store.get('best'), best7 = store.get('best7'), saved = store.get('dive');
+  $('best').replaceChildren(...[best7 && `★ best 7 prompts ${m(best7.depth)}`, best && `★ best endless ${m(best.depth)}`].filter(Boolean).map(x => el('span', x)));
+  $('resume').hidden = !saved || (saved.limit && saved.log.length >= saved.limit);
+  if (saved && !$('resume').hidden) $('resume').textContent = `RESUME ${saved.limit ? `PROMPT ${saved.log.length + 1} OF ${saved.limit}` : `AT ${m(saved.depth)}`}`;
 }
 
-function begin(saved) {
-  dive = saved || { depth: 0, score: 0, log: [], prev: store.get('best')?.depth || 0 };
+function begin(saved, limit = 0) {
+  dive = saved || { depth: 0, score: 0, log: [], limit };
+  if (!saved) dive.prev = store.get(bestKey())?.depth || 0;
   scene.setDepth(dive.depth, !dive.depth); sound.press();
   nextRound(!dive.log.length);
 }
@@ -70,7 +75,7 @@ function begin(saved) {
 async function nextRound(opening) {
   scene.clearLines(); $('ask').style.transform = ''; $('ask').style.opacity = '';
   $('answer').value = ''; $('msg').textContent = ''; $('form').classList.remove('low', 'no');
-  $('depth').textContent = m(dive.depth); $('score').textContent = dive.score.toLocaleString('en'); $('round').textContent = $('label').textContent = `prompt ${dive.log.length + 1}`; pips();
+  $('depth').textContent = m(dive.depth); $('score').textContent = dive.score.toLocaleString('en'); $('round').textContent = $('label').textContent = `prompt ${dive.log.length + 1}${dive.limit ? ' of ' + dive.limit : ''}`; pips();
   $('prompt').textContent = '…'; $('rule').textContent = '';
   setBusy(true, 'SINK'); drawClock(SECONDS);
   screen('ask');
@@ -151,8 +156,8 @@ async function finish(hit) {
   dive.log.push(entry);
   if (t) { dive.depth += t.metres; dive.score += t.points; }
   // Saved before the animation, so closing the tab never loses a round.
-  const best = store.get('best');
-  if (dive.depth > (best?.depth || 0)) store.set({ best: { depth: dive.depth, score: dive.score, rounds: dive.log.length } });
+  const best = store.get(bestKey());
+  if (dive.depth > (best?.depth || 0)) store.set({ [bestKey()]: { depth: dive.depth, score: dive.score, rounds: dive.log.length } });
   store.set({ dive });
   const mine = round;
   $('answer').blur();
@@ -173,6 +178,7 @@ async function finish(hit) {
     $('r-answer').textContent = 'the clock ran out'; $('r-gain').firstChild.textContent = '+0 PTS'; $('r-gain').lastChild.textContent = ` · holding at ${m(dive.depth)}`; $('r-note').textContent = '';
   }
   $('depth').textContent = m(dive.depth); countUp(dive.score - (t ? t.points : 0), dive.score); pips();
+  $('next').textContent = finished() ? 'SEE YOUR DIVE ▲' : 'GO DEEPER ▼';
   screen('result'); $('next').focus({ preventScroll: true });
 }
 
@@ -180,10 +186,10 @@ function endDive() {
   clearInterval(timer); round = null; body.classList.remove('intro'); store.set({ dive: null });
   if (!dive.log.length) return showHome();
   scene.setDepth(dive.depth); sound.press();
-  const n = dive.log.length, isBest = dive.depth > dive.prev, best = store.get('best');
+  const n = dive.log.length, isBest = dive.depth > dive.prev, best = store.get(bestKey());
   $('s-title').textContent = m(dive.depth);
   $('s-best').textContent = isBest ? (dive.prev ? `★ new personal best, past ${m(dive.prev)}` : '★ your first personal best') : best ? `personal best: ${m(best.depth)}` : '';
-  $('s-stats').replaceChildren(...[['prompts', n], ['points', dive.score.toLocaleString('en')], ['m each', Math.round(dive.depth / n)], ['timeouts', dive.log.filter(r => !r.t).length]].map(([k, v]) => { const d = el('div'); d.append(el('dt', k), el('dd', v)); return d; }));
+  $('s-stats').replaceChildren(...[['prompts', n], ['points', dive.limit ? `${dive.score}/${dive.limit * 100}` : dive.score.toLocaleString('en')], ['m each', Math.round(dive.depth / n)], ['timeouts', dive.log.filter(r => !r.t).length]].map(([k, v]) => { const d = el('div'); d.append(el('dt', k), el('dd', v)); return d; }));
   $('chart').replaceChildren(...dive.log.map((r, i) => { const b = el('i'), t = r.t && tier(r.t); b.style.setProperty('--h', (t ? 8 + t.metres / 1000 * 84 : 2) + '%'); b.style.setProperty('--t', t ? t.color : '#5d6b86'); b.style.setProperty('--d', Math.min(i, 24) * .05 + 's'); b.title = `${i + 1}. ${r.a || 'timeout'}`; return b; }));
   $('log').replaceChildren(...dive.log.map(logRow));
   screen('summary'); $('summary').scrollTop = 0;
@@ -204,10 +210,12 @@ function logRow(r) {
   return box;
 }
 
+const finished = () => dive.limit && dive.log.length >= dive.limit;
+$('seven').onclick = () => { store.set({ dive: null }); begin(null, SHORT); };
 $('start').onclick = () => { store.set({ dive: null }); begin(); };
 $('resume').onclick = () => begin(store.get('dive'));
-$('next').onclick = () => nextRound();
-$('again').onclick = () => begin();
+$('next').onclick = () => finished() ? endDive() : nextRound();
+$('again').onclick = () => begin(null, dive.limit);
 $('tohome').onclick = showHome;
 $('end').onclick = () => {
   const b = $('end');
@@ -226,8 +234,8 @@ for (const c of 'FATHOMLESS') { const i = el('i', c); i.style.setProperty('--n',
 $('tiers').replaceChildren(...TIERS.map(t => { const li = el('li'), d = el('div'), h = el('b', t.name); h.style.color = t.color; d.append(h, el('small', t.what)); li.append(d, el('span', t.points + ' pts'), el('span', m(t.metres))); return li; }));
 
 fit(); drawSound(); drawMotion(); showHome();
-$('start').disabled = true;
-deck.loadIndex().then(() => { $('start').disabled = false; deck.prepare().catch(() => {}); }).catch(() => { $('judge').textContent = 'The categories did not load. Check your connection and reload the page.'; });
+$('start').disabled = $('seven').disabled = true;
+deck.loadIndex().then(() => { $('start').disabled = $('seven').disabled = false; deck.prepare().catch(() => {}); }).catch(() => { $('judge').textContent = 'The categories did not load. Check your connection and reload the page.'; });
 // The optional Qwen in the browser: offered, never started unasked, and remembered once accepted.
 async function qwenOn() {
   const b = $('qwen'); b.disabled = true; b.textContent = 'QWEN: STARTING…';
@@ -247,6 +255,7 @@ judge.connect().then(async name => {
   if (name) { $('judge').textContent = `● Qwen (${name}) judges answers that are not on the list`; return; }
   const can = await judge.offer(); if (!can) return;
   $('qwen-row').hidden = false; $('qwen').textContent = 'TURN QWEN ON';
-  $('qwen-note').textContent = `optional: judges answers not on the list, in your browser. one ${can.size} download, and it makes mistakes`;
-  if (store.get('qwen')) qwenOn();
+  $('qwen-note').textContent = `optional: judges answers not on the list, on your device. one ${can.size} download${can.phone ? ', so use Wi-Fi' : ''}, and it makes mistakes`;
+  if (judge.crashed()) { store.set({ qwen: false, qwenTrying: false }); $('qwen-note').textContent = 'Qwen was too much for this device last time and the page closed. you can try again, or play without it'; }
+  else if (store.get('qwen')) qwenOn();
 });

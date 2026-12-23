@@ -1,14 +1,15 @@
 # How good is the in-browser judge?
 
-Measured with llama.cpp on Q4_K_M builds of the same models, using the exact prompt in `js/judge.js`.
-Real answers came from ten categories; wrong ones were near misses (Cairo as a country, triceps as a bone),
-made-up names and attempts to talk the judge round.
+Measured with llama.cpp on Q4_K_M builds of the same models, using the exact prompt and reply format in `js/judge.js`.
+Answers came from categories that were not used while writing the prompt. Real answers were picked at random from the
+lists, leaving out the obvious ones; near misses came from each category's `rejects`.
 
-| Model | Real answers accepted | Wrong answers let through |
-|---|---|---|
-| Qwen3.5 0.8B (asked yes or no directly) | 0 of 49 | 0 of 41 |
-| Qwen3.5 2B | 21 of 58 | 6 of 54 |
-| **Qwen3.5 4B** | **25 of 27** | **0 of 30** |
+| Model | Offered to | Real answers accepted | Near misses let through |
+|---|---|---|---|
+| Qwen3.5 2B | phones and lighter computers | 32 of 48 | 9 of 48 |
+| Qwen3.5 4B | computers with a good graphics card | 7 of 9 | 0 of 8 |
 
-This is a small sample, and the browser runs a slightly different compression of the model, so expect some mistakes.
-Only the 4B is offered.
+In the game the known near misses are refused before a model is asked, so what matters most there is the first column.
+The 4B figures are from a short run; with an earlier prompt it accepted 25 of 27 and let through 0 of 30.
+These are small samples, and browsers run a slightly different compression of the models, so expect mistakes.
+The 0.8B was also tried, with a simpler prompt, and refused every answer.

@@ -1,6 +1,6 @@
 # Fathomless
 
-An endless trivia dive for the browser. You get a category and 25 seconds. Name one thing that fits: the rarer it is, the deeper you sink.
+An endless trivia dive for the browser. You get a category and 25 seconds. Name one thing that fits: the rarer it is, the deeper you sink. Play a quick dive of 7 prompts, or an endless one.
 
 ## Run it
 
@@ -22,7 +22,20 @@ Set `QWEN_MODEL` to an exact model name to choose a different one.
 
 ## Qwen on the public site
 
-GitHub Pages only serves files, so no model runs there. Instead, players on a capable computer can press **Turn Qwen on**. That downloads Qwen3.5 4B once (2.4 GB) and runs it inside their own browser with [web-llm](https://github.com/mlc-ai/web-llm). It needs a graphics card with about 4 GB free and a browser with WebGPU; elsewhere the button does not appear. Answers it accepts score as Rare, and it can never award the gem. How reliable it is: [tests/browser_judge.md](tests/browser_judge.md).
+GitHub Pages only serves files, so no model runs there. Instead, players can press **Turn Qwen on**, which downloads a small Qwen once and runs it inside their own browser with [web-llm](https://github.com/mlc-ai/web-llm):
+
+- Phones and lighter computers get Qwen3.5 2B (1.1 GB). It misses about a third of real answers.
+- Computers with a good graphics card get Qwen3.5 4B (2.4 GB), which is much better.
+
+It needs a browser with WebGPU; elsewhere the button does not appear. Answers it accepts score as Rare, and it can never award the gem. Test results: [tests/browser_judge.md](tests/browser_judge.md).
+
+## Your own Qwen, on your phone
+
+```bash
+python3 play.py --phone
+```
+
+This prints an address to open on a phone on the same Wi-Fi. The phone plays, and the Qwen on your computer judges. Anyone on that Wi-Fi can use it while it runs.
 
 ## Scoring
 
