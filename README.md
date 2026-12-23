@@ -20,6 +20,10 @@ python3 tools/qwen.py
 
 Set `QWEN_MODEL` to an exact model name to choose a different one.
 
+## Qwen on the public site
+
+GitHub Pages only serves files, so no model runs there. Instead, players on a capable computer can press **Turn Qwen on**. That downloads Qwen3.5 4B once (2.4 GB) and runs it inside their own browser with [web-llm](https://github.com/mlc-ai/web-llm). It needs a graphics card with about 4 GB free and a browser with WebGPU; elsewhere the button does not appear. Answers it accepts score as Rare, and it can never award the gem. How reliable it is: [tests/browser_judge.md](tests/browser_judge.md).
+
 ## Scoring
 
 | Tier | Points | Depth |
@@ -104,6 +108,10 @@ node tests/parity.mjs
 
 ```bash
 node tests/deck.mjs
+```
+
+```bash
+node tests/browser_judge.mjs
 ```
 
 `tests/play.js` plays the game in a real browser and needs Playwright.

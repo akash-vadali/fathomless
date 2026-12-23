@@ -173,7 +173,7 @@ function frame(now) {
   const sx = shake > .3 ? (R() - .5) * shake * 2 : 0, sy = shake > .3 ? (R() - .5) * shake * 2 : 0, eye = anchor + dip;
   const y = d => eye + (d - depth) * S, top = depth - eye / S, bot = top + H / S, cx = W / 2, fy = eye + (tag?.off || 0), topPx = top * S, sub = topPx - Math.floor(topPx / P) * P;
   onFrame(depth, y(lines ?? depth), fall !== null || pan !== null || Math.abs(anchor - target()) > .5);
-  const speed = clamp(Math.abs(vel) / 420), dark = smooth((depth - 260) / 700), hot = depth > 10900, reach = clamp(W * .165, 58, 250) / P;
+  const speed = clamp(Math.abs(vel) / 420), dark = smooth((depth - 260) / 700), hot = depth > 10900, reach = clamp(W * .165, 46, 250) / P;
 
   g.clearRect(0, 0, W, H); g.save(); g.translate(sx, sy); g.textBaseline = 'middle';
   if (top < 8) { // sky
@@ -207,7 +207,7 @@ function frame(now) {
     const c = landed ? landed.t.color : tag ? tag.color : '#5fc8e8', a = landed ? clamp(1.15 - (now - landed.t0) / 2600, .35) : fall ? .55 + speed * .35 : .34;
     glow(mg, lx, ly, Math.max(L * .78, reach * 2 + low.width * .3), css(mix(hex(c), [150, 215, 240], landed ? .25 : .55)), a); glow(mg, pal.x / P, pal.y / P, 74, '#ffb36a', .8);
     tg.globalCompositeOperation = 'source-in'; tg.drawImage(mask, 0, 0); // coloured light, only where there is rock
-    lg.save(); lg.globalCompositeOperation = 'color-dodge'; lg.globalAlpha = .82; lg.drawImage(lit2, 0, 0); lg.restore();
+    lg.save(); lg.globalCompositeOperation = 'color-dodge'; lg.globalAlpha = W < 700 ? .42 : .62; lg.drawImage(lit2, 0, 0); lg.restore();
   }
   lg.save(); lg.globalCompositeOperation = 'lighter'; walls(lg, topPx, reach, '-glow', .78 + .22 * Math.sin(t * 1.3)); lg.restore();
   if (y(0) > 0) lg.clearRect(0, 0, low.width, Math.max(0, horizon));

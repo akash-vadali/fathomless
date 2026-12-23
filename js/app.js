@@ -136,7 +136,7 @@ $('form').addEventListener('submit', async e => {
   if (!hit && judge.on()) {
     // The clock stops while Qwen thinks, so a slow model never costs you time.
     mine.asking = true; const t0 = performance.now(); setBusy(true, '…'); $('msg').textContent = 'not on the list. asking Qwen…';
-    const v = await judge.ask(mine.cat.id, typed);
+    const v = await judge.ask(mine.cat, typed);
     if (round !== mine || mine.over) return;
     mine.asking = false; mine.ends += performance.now() - t0; setBusy(false, 'SINK');
     if (v) return finish({ ...v, typed, how: 'qwen' });
@@ -225,4 +225,25 @@ $('tiers').replaceChildren(...TIERS.map(t => { const li = el('li'), d = el('div'
 fit(); drawSound(); showHome();
 $('start').disabled = true;
 deck.loadIndex().then(() => { $('start').disabled = false; deck.prepare().catch(() => {}); }).catch(() => { $('judge').textContent = 'The categories did not load. Check your connection and reload the page.'; });
-judge.connect().then(name => { if (name) $('judge').textContent = `● Qwen (${name}) judges answers that are not on the list`; });
+// The optional Qwen in the browser: offered, never started unasked, and remembered once accepted.
+async function qwenOn() {
+  const b = $('qwen'); b.disabled = true; b.textContent = 'QWEN: STARTING…';
+  try {
+    const name = await judge.start((p, text) => { b.textContent = /cache/i.test(text) ? `QWEN: LOADING ${Math.round(p * 100)}%` : `QWEN: DOWNLOADING ${Math.round(p * 100)}%`; });
+    b.textContent = 'TURN QWEN OFF'; $('judge').textContent = `● ${name} is running in your browser and judges answers that are not on the list`;
+  } catch (e) {
+    console.warn('Qwen did not start:', e); await judge.stop(); b.textContent = 'TRY QWEN AGAIN'; $('judge').textContent = 'Qwen could not start here. The game works without it.';
+  }
+  b.disabled = false;
+}
+$('qwen').onclick = async () => {
+  if (!judge.on()) return qwenOn();
+  await judge.stop(); $('judge').textContent = ''; $('qwen').textContent = 'TURN QWEN ON';
+};
+judge.connect().then(async name => {
+  if (name) { $('judge').textContent = `● Qwen (${name}) judges answers that are not on the list`; return; }
+  const can = await judge.offer(); if (!can) return;
+  $('qwen-row').hidden = false; $('qwen').textContent = 'TURN QWEN ON';
+  $('qwen-note').textContent = `optional: judges answers not on the list, in your browser. one ${can.size} download, and it makes mistakes`;
+  if (store.get('qwen')) qwenOn();
+});

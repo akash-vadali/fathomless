@@ -140,3 +140,6 @@ h3{margin:32px 0 10px;font-size:23px;letter-spacing:.1em;color:var(--cyan)}
 @media(max-height:560px){#end,#sound{top:8px}#end{left:max(138px,calc(50vw - 290px))}#sound{right:max(138px,calc(50vw - 290px))}.card{padding:10px 16px}#prompt{font-size:27px;margin:4px 0}#rule{font-size:18px}#form{padding-top:14px;padding-bottom:14px}#next{top:calc(var(--vh) - 70px)}.big{min-height:52px}#r-tier{font-size:42px}#r-answer{margin-top:4px;font-size:24px}#r-gain{margin-top:2px;font-size:22px}#r-note{margin-top:0}.sky{flex-basis:46%;padding:10px 12px 0}h1{font-size:clamp(60px,12vw,92px)}.sub{margin-top:10px;font-size:22px}.lead{display:none}.dock .big{min-height:56px;font-size:28px}.dock{padding-bottom:14px}}
 @media(max-height:560px) and (max-width:560px){#end,body:not([data-screen=home]):not([data-screen=summary]) #sound{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#flash{display:none}}
+#qwen-row{display:flex;gap:14px;align-items:center}#qwen{flex:none}#qwen-note{color:var(--dim);font-size:18px;line-height:1.1}
+#how summary{width:fit-content;background:#0f1930d8;padding:4px 12px;margin-left:-2px}
+@media(max-height:560px){#qwen-row{display:none}}
