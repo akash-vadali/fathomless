@@ -3,12 +3,14 @@ import * as store from './store.js';
 const cache = new Map();
 let index = [], ready = null;
 
+// The first version of tools/generate.py made poor lists, so anything it left behind is skipped until it is redone.
+const STARTERS = new Set(['element', 'african-country', 'shakespeare', 'bone', 'cheese', 'dog-breed', 'has-keys', 'instrument', 'greek-myth', 'ball-sport']);
 const list = async name => { const r = await fetch(`data/${name}.json`); if (!r.ok) throw new Error(name + ' ' + r.status); return r.json(); };
 // Stand-ins fill in for categories that have not been generated yet, and step aside once they have.
 export async function loadIndex() {
   const [main, spare] = await Promise.all([list('index'), list('standins').catch(() => [])]);
-  const have = new Set(main.map(c => c.id));
-  index = [...main, ...spare.filter(c => !have.has(c.id)).map(c => ({ ...c, spare: true }))];
+  const good = main.filter(c => c.v >= 2 || STARTERS.has(c.id)), have = new Set(good.map(c => c.id));
+  index = [...good, ...spare.filter(c => !have.has(c.id)).map(c => ({ ...c, spare: true }))];
   return index.length;
 }
 export function category(id) {

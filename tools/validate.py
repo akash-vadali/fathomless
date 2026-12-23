@@ -6,7 +6,7 @@
 """
 import argparse, re, sys
 from collections import Counter
-from common import CATS, ROOT, STANDINS, TIERS, load, norm
+from common import CATS, ROOT, STANDINS, TIERS, current, load, norm
 
 def check(cat, filename):
     errs, warns = [], []
@@ -58,6 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--expect", type=int)
     args = ap.parse_args()
+    old = 0
     bad, seen, total, tiers = 0, {}, 0, Counter()
     files = sorted(CATS.glob("*.json"))
     spare = sorted(STANDINS.glob("*.json"))
@@ -66,6 +67,8 @@ def main():
             cat = load(f)
         except ValueError as e:
             print(f"FAIL {f.stem}: not valid JSON ({e})"); bad += 1; continue
+        if not current(cat):
+            old += 1; continue           # the game skips these too
         errs, warns = check(cat, f.stem)
         key = norm(cat.get("prompt", ""))
         if key in seen and seen[key] != f.stem:
@@ -80,9 +83,10 @@ def main():
         print("FAIL index.json does not match the category files"); bad += 1
     if spare and {r["id"] for r in load(ROOT / "data" / "standins.json")} != {f.stem for f in spare}:
         print("FAIL standins.json does not match the stand-in files"); bad += 1
-    if args.expect and len(files) != args.expect:
-        print(f"FAIL expected {args.expect} categories, found {len(files)}"); bad += 1
+    if args.expect and len(files) - old != args.expect:
+        print(f"FAIL expected {args.expect} categories, found {len(files) - old}"); bad += 1
     print(f"{len(files)} categories and {len(spare)} stand-ins, {total} answers, " + ", ".join(f"{t} {tiers[t]}" for t in TIERS))
+    if old: print(f"{old} made by an older generator: skipped by the game, and redone on the next run of tools/generate.py")
     print("FAILED" if bad else "PASSED")
     return 1 if bad else 0
 

@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CATS = ROOT / "data" / "categories"
 STANDINS = ROOT / "data" / "standins"   # used by the game only while CATS has no file of the same name
+VERSION = 2   # of tools/generate.py. Model-made categories from older versions are not used by the game
 TIERS = ["plankton", "clever", "schooler", "rare", "deep", "gem"]
 _SPECIAL = str.maketrans({"ø": "o", "ł": "l", "đ": "d", "ð": "d", "æ": "ae", "œ": "oe", "ß": "ss", "þ": "th", "ı": "i"})
 
@@ -23,8 +24,13 @@ def load(path):
 def all_categories():
     return [load(p) for p in sorted(CATS.glob("*.json"))]
 
+def current(cat):
+    """Written by hand, or made by this version of the generator."""
+    return cat.get("source") == "hand" or cat.get("v", 1) >= VERSION
+
 def find_category(cid):
-    return load(CATS / f"{cid}.json" if (CATS / f"{cid}.json").exists() else STANDINS / f"{cid}.json")
+    main, spare = CATS / f"{cid}.json", STANDINS / f"{cid}.json"
+    return load(main if main.exists() and (current(load(main)) or not spare.exists()) else spare)
 
 def save_category(cat, folder=CATS):
     folder.mkdir(parents=True, exist_ok=True)
@@ -37,7 +43,7 @@ def save_category(cat, folder=CATS):
 
 def rebuild_index(folder=CATS, name="index.json"):
     cats = [load(p) for p in sorted(folder.glob("*.json"))]
-    rows = [{"id": c["id"], "prompt": c["prompt"], "subject": c["subject"], "n": len(c["answers"])} for c in cats]
+    rows = [{"id": c["id"], "prompt": c["prompt"], "subject": c["subject"], "n": len(c["answers"]), **({"v": c["v"]} if "v" in c else {} if c.get("source") == "hand" else {"v": 1})} for c in cats]
     text = "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n"
     (ROOT / "data" / name).write_text(text, encoding="utf-8")
     return len(rows)
