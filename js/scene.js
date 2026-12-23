@@ -3,7 +3,7 @@ import { TIERS } from './tiers.js';
 import { sprite, plant } from './sprites.js';
 
 const P = 3, S = 2;
-const RAMP = [[0, '#2370a8'], [120, '#1b5a8c'], [300, '#15436d'], [450, '#0f2c4c'], [620, '#091a30'], [1000, '#061223'], [2500, '#050d1c'], [5000, '#080a20'], [10935, '#04040f'],
+const RAMP = [[0, '#2b9a94'], [120, '#1f7c86'], [300, '#1b5a74'], [450, '#1b3d60'], [620, '#1a2748'], [1000, '#151836'], [2500, '#100f28'], [5000, '#0c0a20'], [10935, '#060512'],
   [10936, '#24121a'], [12500, '#2c141a'], [22000, '#331216'], [35000, '#451512'], [70000, '#54210c'], [120000, '#3a0f30'], [200000, '#170b2c']];
 const MARKS = [[45, 'as deep as holiday divers go'], [200, 'sunlight runs out'], [390, 'nobody free-dives past here'], [443, 'empire state building, upside down'], [700, 'pressure: 71x the surface'], [828, 'burj khalifa, upside down'],
   [1000, 'THE MIDNIGHT ZONE'], [1642, 'the bottom of lake baikal'], [2250, 'giant hot vents smoke here'], [2992, 'deepest whale dive on record'], [3682, 'average depth of the ocean'], [4000, 'THE ABYSS'], [4806, 'mont blanc, upside down'], [6000, 'THE HADAL ZONE'],
@@ -59,10 +59,10 @@ export function land(t, i) {
   landed = { t, i, t0: performance.now() };
   if (!still) {
     shake = 6 + i * 3.4;
-    for (let k = 0; k < 40 + i * 14; k++) { const px = (R() - .5) * w; bits.push({ x: x + px, y: y + 22 + (R() - .5) * 30, vx: px * 2.6 + (R() - .5) * 180, vy: -R() * (190 + i * 40) + 40, s: P * (1 + Math.floor(R() * 3)), c: R() < .2 ? '#ffffff' : R() < .4 ? '#16233c' : t.color, life: .6 + R() * 1.1, max: 1.7, grav: 330 }); }
+    for (let k = 0; k < 40 + i * 14; k++) { const px = (R() - .5) * w; bits.push({ x: x + px, y: y + 22 + (R() - .5) * 30, vx: px * 2.6 + (R() - .5) * 180, vy: -R() * (190 + i * 40) + 40, s: P * (1 + Math.floor(R() * 3)), c: R() < .2 ? '#ffffff' : R() < .4 ? '#2a1f47' : t.color, life: .6 + R() * 1.1, max: 1.7, grav: 330 }); }
     for (let k = 0; k <= (i > 3 ? 2 : i > 1 ? 1 : 0); k++) rings.push({ r: 10, v: 620 - k * 170, c: t.color, life: .8, wait: k * .11 });
     for (let k = 0; k < 14 + i * 6; k++) bubbles.push(bub((R() - .5) * w * 1.3, R() * 30));
-    if (t.id === 'gem') for (let k = 0; k < 130; k++) bits.push({ x: R() * W, y: -20 - R() * H * .9, vx: (R() - .5) * 30, vy: 130 + R() * 160, s: P * (1 + Math.floor(R() * 2)), c: ['#ffd84a', '#ff5d8f', '#45e0f5', '#ffffff', '#a884ff'][k % 5], life: 3 + R() * 2.5, max: 9, grav: 0, flip: R() * 7 });
+    if (t.id === 'gem') for (let k = 0; k < 130; k++) bits.push({ x: R() * W, y: -20 - R() * H * .9, vx: (R() - .5) * 30, vy: 130 + R() * 160, s: P * (1 + Math.floor(R() * 2)), c: ['#ffe14a', '#ffb04d', '#6df2c4', '#ffffff', '#b98cff'][k % 5], life: 3 + R() * 2.5, max: 9, grav: 0, flip: R() * 7 });
   }
   ink.forEach(p => { p.life *= .35; }); pal.vy -= 420;
   tag = null;
@@ -74,7 +74,7 @@ function draw(img, x, y, k = P, flip = false, alpha = 1, rot = 0) {
 }
 function glow(x, y, r, color, a) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(color, a)); q.addColorStop(1, rgba(color, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
 function notched(x, y, w, h, c = 4) { g.beginPath(); for (const [a, b] of [[2 * c, 0], [w - 2 * c, 0], [w - 2 * c, c], [w - c, c], [w - c, 2 * c], [w, 2 * c], [w, h - 2 * c], [w - c, h - 2 * c], [w - c, h - c], [w - 2 * c, h - c], [w - 2 * c, h], [2 * c, h], [2 * c, h - c], [c, h - c], [c, h - 2 * c], [0, h - 2 * c], [0, 2 * c], [c, 2 * c], [c, c], [2 * c, c]]) g.lineTo(x + a, y + b); g.closePath(); }
-const text = (s, x, y, size, color, align = 'left', blur = 0) => { g.font = `${size}px VT,monospace`; g.textAlign = align; g.fillStyle = color; g.shadowColor = color; g.shadowBlur = blur; g.fillText(s, x, y); g.shadowBlur = 0; };
+const text = (s, x, y, size, color, align = 'left', blur = 0) => { g.font = `${size}px Px,monospace`; g.textAlign = align; g.fillStyle = color; g.shadowColor = color; g.shadowBlur = blur; g.fillText(s, x, y); g.shadowBlur = 0; };
 
 // Water: every row of dots takes its colour from its depth, with ordered dithering between steps.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -88,7 +88,7 @@ function sea(topPx, t) {
     const q = Math.max(0, d), a = water(Math.floor(q / 26) * 26), b = water(Math.floor(q / 26) * 26 + 26), f = (q / 26 % 1) * 16;
     const A = 0xff000000 | a[2] << 16 | a[1] << 8 | a[0], B = 0xff000000 | b[2] << 16 | b[1] << 8 | b[0], by = ((row % 4) + 4) % 4 * 4;
     for (let x = 0; x < w; x++) buf[y * w + x] = f > BAYER[by + (x & 3)] ? B : A;
-    if (row < 6) for (let x = 0; x < w; x++) { const s = Math.round(Math.sin(x / 26 + t * .9) * 2 + Math.sin(x / 11 - t * 1.3)); if (row < s) buf[y * w + x] = 0; else if (row < s + 1) buf[y * w + x] = 0xfff7e6b8; else if (row < s + 3) buf[y * w + x] = 0xffd09a4c; }
+    if (row < 6) for (let x = 0; x < w; x++) { const s = Math.round(Math.sin(x / 26 + t * .9) * 2 + Math.sin(x / 11 - t * 1.3)); if (row < s) buf[y * w + x] = 0; else if (row < s + 1) buf[y * w + x] = 0xffb8e8ff; else if (row < s + 3) buf[y * w + x] = 0xffb4c862; }
   }
   lg.putImageData(img, 0, 0); g.drawImage(low, 0, off, w * P, h * P);
 }
@@ -121,16 +121,16 @@ function frame(now) {
 
   g.clearRect(0, 0, W, H); g.save(); g.translate(sx, sy); g.textBaseline = 'middle';
   if (top < 4) { // sky
-    const h = y(0), q = g.createLinearGradient(0, h - 620, 0, h); q.addColorStop(0, '#6fb9e2'); q.addColorStop(1, '#eaf6fa'); g.fillStyle = q; g.fillRect(-20, -20, W + 40, h + 40);
-    const sunx = W * .84, suny = h - Math.min(430, H * .52); glow(sunx, suny, 190, '#ffe9a0', .8); g.fillStyle = '#ffd873';
-    for (let r = -9; r <= 9; r++) { const hw = Math.round(Math.sqrt(90 - r * r)); g.fillRect(sunx - hw * 6, suny + r * 6 - 3, hw * 12, 6.5); }
-    for (let i = 0; i < 6; i++) { const c = sprite(i % 2 ? 'cloud1' : 'cloud2', i % 3 ? '#ffffff' : '#f3fafd'), k = 5 + (i % 3) * 2, span = W + 400, x = ((rand(i + 2) * span + t * (3 + i)) % span) - 200; draw(c, x, h - 170 - rand(i + 40) * Math.max(120, H * .42), k, false, .92); }
+    const h = y(0), q = g.createLinearGradient(0, h - 620, 0, h); q.addColorStop(0, '#7b4a94'); q.addColorStop(.45, '#e8766a'); q.addColorStop(.8, '#ffb36b'); q.addColorStop(1, '#ffdf9e'); g.fillStyle = q; g.fillRect(-20, -20, W + 40, h + 40);
+    const sunx = W * .7, suny = h - 6, u = clamp(W / 90, 6, 11); glow(sunx, suny, u * 34, '#fff0b0', .75); // a big sun going down
+    for (let r = -14; r <= 2; r++) { const hw = Math.round(Math.sqrt(210 - r * r)); g.fillStyle = r < -9 ? '#fff6cf' : r < -4 ? '#ffe9a0' : '#ffd67a'; g.fillRect(sunx - hw * u, suny + r * u, hw * 2 * u, r > -8 && r % 3 === 0 ? u * .55 : u + .5); }
+    for (let i = 0; i < 6; i++) { const c = sprite(i % 2 ? 'cloud1' : 'cloud2', i % 3 ? '#ffc79a' : '#f79a86'), k = 5 + (i % 3) * 2, span = W + 400, x = ((rand(i + 2) * span + t * (3 + i)) % span) - 200; draw(c, x, h - 170 - rand(i + 40) * Math.max(120, H * .42), k, false, .8); }
     draw(sprite('ship'), m === 'home' ? W * .3 : cx - Math.min(W * .3, 330), h - 15 + Math.sin(t * 1.1) * 2, W < 600 ? 3 : 4, false, 1, Math.sin(t * .8) * .012);
   }
   sea(top * S, t);
   if (top < 420) { // light shafts
     g.save(); g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 6; i++) { const x = W * (.08 + i * .17) + Math.sin(t * .25 + i * 2) * 26, w = 34 + rand(i) * 60, a = (.028 + .014 * Math.sin(t * .6 + i * 1.7)); const q = g.createLinearGradient(0, y(5), 0, y(400)); q.addColorStop(0, `rgba(150,215,255,${a})`); q.addColorStop(1, 'rgba(150,215,255,0)'); g.fillStyle = q; for (let e = 0; e < 4; e++) { const n = e * w * .12; g.beginPath(); g.moveTo(x + n, y(5)); g.lineTo(x + w - n, y(5)); g.lineTo(x + w * 2.3 - 150 + i * 40 - n * 3, y(400)); g.lineTo(x - 190 + i * 40 + n * 3, y(400)); g.fill(); } }
+    for (let i = 0; i < 6; i++) { const x = W * (.08 + i * .17) + Math.sin(t * .25 + i * 2) * 26, w = 34 + rand(i) * 60, a = (.028 + .014 * Math.sin(t * .6 + i * 1.7)); const q = g.createLinearGradient(0, y(5), 0, y(400)); q.addColorStop(0, `rgba(255,225,170,${a})`); q.addColorStop(1, 'rgba(255,225,170,0)'); g.fillStyle = q; for (let e = 0; e < 4; e++) { const n = e * w * .12; g.beginPath(); g.moveTo(x + n, y(5)); g.lineTo(x + w - n, y(5)); g.lineTo(x + w * 2.3 - 150 + i * 40 - n * 3, y(400)); g.lineTo(x - 190 + i * 40 + n * 3, y(400)); g.fill(); } }
     g.restore();
   }
   // Far silhouettes
@@ -157,12 +157,12 @@ function frame(now) {
   // The lamp: past 450 m only the middle of the screen is lit
   const night = clamp((depth - 420) / 500), hot = depth > 10900;
   if (night) { const r = Math.max(W, H) * .72, q = g.createRadialGradient(cx, fy, Math.min(W, H) * .16, cx, fy, r); q.addColorStop(0, 'rgba(0,0,6,0)'); q.addColorStop(1, `rgba(0,0,6,${(hot ? .6 : .82) * night})`); g.fillStyle = q; g.fillRect(-20, -20, W + 40, H + 40); }
-  if (m !== 'home') glow(cx, fy - 20, 170, hot ? '#ff8a4a' : '#2fb6d8', .13 + .14 * clamp(Math.abs(vel) / 300) + .05 * night);
+  if (m !== 'home') glow(cx, fy - 20, 170, hot ? '#ff8a4a' : '#4fd6b8', .13 + .14 * clamp(Math.abs(vel) / 300) + .05 * night);
   // Ruler
   for (let d = Math.max(0, Math.ceil(top / 20) * 20); d < bot; d += 20) { const big = d % 100 === 0; g.fillStyle = 'rgba(160,200,240,.45)'; g.fillRect(W - (big ? 16 : 8), y(d) - 1, 16, 2); if (big && d && !(landed && Math.abs(y(d) - landY()) < 12)) text(d.toLocaleString('en') + 'm', W - 21, y(d), 17, 'rgba(170,205,240,.72)', 'right'); }
   g.fillStyle = 'rgba(160,200,240,.45)'; g.fillRect(W - 2, Math.max(0, y(0)), 2, H);
   const resting = m === 'result', narrow = W < 760;
-  MARKS.forEach(([d, s], i) => { const ty = y(d); if (ty < 128 || ty > H - 20 || (lines !== null && TIERS.some(r => Math.abs(y(lines + r.metres) - 10 - ty) < 24)) || (narrow && Math.abs(ty - fy) < 58) || (resting && ty > fy - 150 && ty < fy + 210) || (m === 'ask' && ty > askY - 14 && ty < askY + 220) || m === 'home') return; const l = i % 2 === 0, zoneName = s === s.toUpperCase(); text(l ? '── ' + s : s + ' ──', l ? 12 : W - 76, ty, zoneName ? 23 : 18, zoneName ? '#9fe6f5' : 'rgba(185,212,240,.8)', l ? 'left' : 'right'); });
+  MARKS.forEach(([d, s], i) => { const ty = y(d); if (ty < 128 || ty > H - 20 || (lines !== null && TIERS.some(r => Math.abs(y(lines + r.metres) - 10 - ty) < 24)) || (narrow && Math.abs(ty - fy) < 58) || (resting && ty > fy - 150 && ty < fy + 210) || (m === 'ask' && ty > askY - 14 && ty < askY + 220) || m === 'home') return; const l = i % 2 === 0, zoneName = s === s.toUpperCase(); text(l ? '── ' + s : s + ' ──', l ? 12 : W - 76, ty, zoneName ? 23 : 18, zoneName ? '#a5f5da' : 'rgba(185,212,240,.8)', l ? 'left' : 'right'); });
   // Tier lines
   if (lines !== null) TIERS.forEach((r, i) => {
     const ly = y(lines + r.metres), at = lit[i], half = Math.min(W / 2 - 10, 400), age = at ? (now - at) / 1000 : 0, hit = landed?.i === i;
@@ -183,9 +183,9 @@ function frame(now) {
   if (tag) {
     const age = (now - tag.t0) / 1000, v = clamp(Math.abs(vel) / 420), pop = still ? 1 : age < .3 ? 1 + Math.sin(age / .3 * Math.PI) * .22 : 1;
     if (!still) { tag.a = Math.sin(age * 3.1) * (.05 + v * .1); tag.x = Math.sin(age * 2.2) * (6 + v * 16); }
-    let s = tag.label, size = 29; g.font = `${size}px VT,monospace`; while (g.measureText(s).width > W - 96 && size > 19) g.font = `${--size}px VT,monospace`; while (g.measureText(s).width > W - 96) s = s.slice(0, -3) + '…”';
+    let s = tag.label, size = 29; g.font = `${size}px Px,monospace`; while (g.measureText(s).width > W - 96 && size > 19) g.font = `${--size}px Px,monospace`; while (g.measureText(s).width > W - 96) s = s.slice(0, -3) + '…”';
     const w = g.measureText(s).width + 64, h = 46; tag.w = w;
-    g.save(); g.translate(cx + tag.x, fy + 22); g.rotate(tag.a); g.scale(pop * (1 - v * .05), pop * (1 + v * .1)); notched(-w / 2, -h / 2, w, h); g.fillStyle = '#111d33'; g.shadowColor = tag.color; g.shadowBlur = 18 + v * 14; g.fill(); g.shadowBlur = 0;
+    g.save(); g.translate(cx + tag.x, fy + 22); g.rotate(tag.a); g.scale(pop * (1 - v * .05), pop * (1 + v * .1)); notched(-w / 2, -h / 2, w, h); g.fillStyle = '#1c1533'; g.shadowColor = tag.color; g.shadowBlur = 18 + v * 14; g.fill(); g.shadowBlur = 0;
     text(s, -12, 1, size, tag.color, 'center', 10); text('▼', w / 2 - 22, 1 + Math.sin(t * 12) * 3 * v, 21, tag.color, 'center'); g.restore();
   }
   // Banner creature
@@ -193,7 +193,7 @@ function frame(now) {
     const age = (now - landed.t0) / 1000, k = still ? 1 : clamp(age / .4), e = 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2, im = sprite(landed.t.id), z = (H < 560 ? 3 : 5) * Math.max(.05, e), by = landY() - (H < 560 ? 58 : 92) + Math.sin(t * 2) * 5;
     if (landed.t.id === 'gem' && !still) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + t * .35; g.fillStyle = `rgba(255,216,74,${.1 + .05 * Math.sin(t * 3 + i)})`; g.beginPath(); g.moveTo(cx, by); g.lineTo(cx + Math.cos(a) * 460, by + Math.sin(a) * 460); g.lineTo(cx + Math.cos(a + .2) * 460, by + Math.sin(a + .2) * 460); g.fill(); }
     glow(cx, by - 14, 96 * e, landed.t.color, .36); draw(im, cx, by, z, false, clamp(age * 8));
-    if (!narrow) text('YOU', W - 74, landY(), 18, '#ff5d8f', 'right'); g.fillStyle = '#ff5d8f'; g.fillRect(W - (narrow ? 34 : 70), landY() - 1, narrow ? 18 : 54, 2); g.fillRect(W - 12, landY() - 6, 12, 12);
+    if (!narrow) text('YOU', W - 74, landY(), 18, '#ffb04d', 'right'); g.fillStyle = '#ffb04d'; g.fillRect(W - (narrow ? 34 : 70), landY() - 1, narrow ? 18 : 54, 2); g.fillRect(W - 12, landY() - 6, 12, 12);
   }
   for (const r of rings) { if ((r.wait -= dt) > 0) continue; r.life -= dt; r.r += r.v * dt; const n = Math.max(24, Math.floor(r.r / 5)); g.fillStyle = rgba(r.c, clamp(r.life) * .75); for (let i = 0; i < n; i++) { const a = i / n * 6.283; g.fillRect(cx + Math.round(Math.cos(a) * r.r / P) * P, landY() + 10 + Math.round(Math.sin(a) * r.r * .55 / P) * P, P * 1.6, P * 1.6); } }
   rings = rings.filter(r => r.life > 0);
@@ -205,8 +205,8 @@ function frame(now) {
   const gy = fall ? fy + 6 + Math.cos(t * 4.1) * 18 : m === 'result' ? landY() - 90 + Math.cos(t * 1.3) * 22 : H * (m === 'home' ? .72 : .66) + Math.cos(t * .8) * 16;
   const pull = fall ? 26 : 9; pal.vx += ((gx - pal.x) * pull - pal.vx * 7) * dt; pal.vy += ((gy - pal.y) * pull - pal.vy * 7) * dt; pal.x += pal.vx * dt; pal.y += pal.vy * dt;
   if (Math.abs(pal.vx) > 14) pal.face = Math.sign(pal.vx);
-  glow(pal.x, pal.y, 62, '#ff4d6a', .34 + .07 * Math.sin(t * 3)); draw(sprite('seahorse'), pal.x, pal.y, P, pal.face < 0, 1, clamp(pal.vy / 900, -.4, .4) * pal.face);
+  glow(pal.x, pal.y, 62, '#ffa53a', .3 + .07 * Math.sin(t * 3)); draw(sprite('seahorse'), pal.x, pal.y, P, pal.face < 0, 1, clamp(pal.vy / 900, -.4, .4) * pal.face);
   g.restore();
 }
-document.fonts?.load('20px VT').catch(() => {});
+document.fonts?.load('20px Px').catch(() => {});
 requestAnimationFrame(frame);
