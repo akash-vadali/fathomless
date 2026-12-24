@@ -101,7 +101,7 @@ Until a category has been generated, the game uses a hand-written stand-in from 
 
 To add a category this way, add a line to the file and run it again.
 
-Local models make things up, so each list is checked a second time by the model without seeing its first opinion, and only answers it confirms are kept. That still lets mistakes through. To pick random answers to check by hand:
+Local models make things up, so each list is checked a second time by the model without seeing its first opinion, and only answers it confirms are kept. The most obscure answers must also have a page on English Wikipedia: the script looks those names up there, and leaves them out if it cannot reach it. That still lets mistakes through. To pick random answers to check by hand:
 
 ```bash
 python3 tools/sample.py 100

@@ -10,7 +10,7 @@ It aims for 100 answers in each category and stops early where that many do not 
 Stop it at any time with Ctrl+C and run it again: every model reply is kept in work/,
 so it carries on from the exact step where it stopped.
 """
-import argparse, json, random, subprocess, sys, time
+import argparse, json, os, random, subprocess, sys, time, urllib.parse, urllib.request
 from collections import Counter
 import qwen
 from catlist import categories
@@ -18,6 +18,7 @@ from common import CATS, ROOT, VERSION, current, load, norm, rebuild_index, save
 from validate import check
 
 WORK = ROOT / "work" / f"v{VERSION}"
+WIKI = os.environ.get("WIKI_API", "https://en.wikipedia.org/w/api.php")
 STR = {"type": "string", "maxLength": 60}
 LIST = {"type": "object", "additionalProperties": False, "required": ["answers"], "properties": {"answers": {"type": "array", "items": STR, "maxItems": 40}}}
 
@@ -65,6 +66,9 @@ class Job:
                 print(f"    {step}: unreadable reply, retrying ({type(e).__name__})")
         else:
             reply = {}
+        return self.keep(step, reply)
+
+    def keep(self, step, reply):
         self.log[step] = reply
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(self.log, ensure_ascii=False), encoding="utf-8")
@@ -119,6 +123,48 @@ def grade(job, label, names):
                 good[n] = min(100, max(1, v["known"]))
     return good
 
+def has_page(names):
+    """Which of these names have a Wikipedia page (redirects count). None if Wikipedia cannot be reached."""
+    spellings = {}                            # page titles are case sensitive, so try the likely spellings
+    for n in names:
+        for t in (n[:1].upper() + n[1:], n[:1].upper() + n[1:].lower(), n.title()):
+            spellings.setdefault(t, n)
+    found = set()
+    for part in chunks(list(spellings), 50):
+        url = WIKI + "?" + urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": 2, "redirects": 1, "titles": "|".join(part)})
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "trivia-list-checker/1.0"}), timeout=20) as f:
+                    q = json.load(f)["query"]
+                break
+            except (OSError, ValueError, KeyError):
+                time.sleep(2 * attempt + 1)
+        else:
+            return None
+        real = {p["title"] for p in q.get("pages", []) if not p.get("missing") and not p.get("invalid")}
+        moved = {m["from"]: m["to"] for k in ("normalized", "redirects") for m in q.get(k, [])}
+        for t in part:
+            end, seen = t, set()
+            while end in moved and end not in seen:
+                seen.add(end); end = moved[end]
+            if end in real:
+                found.add(spellings[t])
+    return found
+
+def drop_inventions(job, good, deep):
+    """A model asked for obscure answers makes some up and then vouches for them, so those need a page on Wikipedia."""
+    doubtful = [n for n in good if n in deep and good[n] <= 20]
+    if not doubtful:
+        return good
+    step = f"pages:{len(doubtful)}"
+    if step not in job.log:
+        found = has_page(doubtful)
+        if found is None:
+            print(f"    could not reach Wikipedia, so {len(doubtful)} obscure answers are left out", flush=True)
+            return {n: k for n, k in good.items() if n not in doubtful}
+        job.keep(step, sorted(found))
+    return {n: k for n, k in good.items() if n not in doubtful or n in job.log[step]}
+
 def build(cat, model, target=100):
     job, found = Job(cat, model), {}          # norm -> [name, tier hint]
     def add(names, hint):
@@ -151,13 +197,14 @@ def build(cat, model, target=100):
     order = {norm(n): i for i, n in enumerate(rows)}
     random.Random(cat["id"]).shuffle(rows)    # mixed up, so the order gives nothing away
     good = grade(job, "grade", rows)
+    good = drop_inventions(job, good, {v[0] for v in found.values() if v[1] == "deep"})
     rejects = [n for n in tempting if n not in good]
     kept = [{"a": n, "hint": found[norm(n)][1] if norm(n) in found else "extra", "known": good[n], "pos": order[norm(n)]} for n in good]
     kept = merge_twins(kept, cat["prompt"])
 
     # Rank by rarity: how many people know it, blended with where the model listed it. Ties keep the model's own order.
     for k in kept:
-        k["score"] = k["known"] * 0.6 + HINT[k["hint"]] * 0.4
+        k["score"] = k["known"] * 0.85 + HINT[k["hint"]] * 0.15
     kept.sort(key=lambda k: (-k["score"], k["pos"]))
     top = [k for k in kept if k["hint"] in ("plankton", "extra") and k["known"] >= 60][:10]
     top += [k for k in kept if k not in top][:max(0, 6 - len(top))]
